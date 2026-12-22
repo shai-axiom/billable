@@ -13,7 +13,7 @@ A day in the life of a consultant, as a small pixel-art browser game.
 | 12:00 | When is lunch? |
 | 14:00 | Client meeting |
 | 16:00 | Scope creep |
-| 16:00, 19:00, 23:00 | Coming soon |
+| 19:00, 23:00 | Coming soon |
 
 Works on a computer (mouse or keyboard) and on a phone. Nothing to install.
 Best scores stay in your own browser; the game collects no data.
