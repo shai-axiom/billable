@@ -187,6 +187,11 @@ canvas{image-rendering:pixelated}
 @media(orientation:portrait){#title .row:has(#lbt:not([hidden])){display:grid;grid-template-columns:1fr 1fr;gap:12px}#title .row:has(#lbt:not([hidden])) #go{grid-column:1/-1}#title .row #lv,#title .row #lbt{padding-inline:6px}}
 #lbo.need{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #c98f2e}#board{position:fixed;inset:0;z-index:20}#board[hidden]{display:none}#board>div{width:min(100%,460px);max-height:100%;overflow:auto}#board h2{margin:0 0 8px}#lbf{background:#ffd36e;margin:0 -8px 10px;padding:8px 12px 10px}#lbf[hidden]{display:none}#lbf p{margin:0 0 4px;font-size:27px;line-height:1.05}#lbf label{font-size:20px}#lbf .row{display:flex;flex-wrap:nowrap;gap:8px;margin:2px 0 6px}#lbn{flex:1 1 0;min-width:0;font:400 26px/1 "Jersey 10",sans-serif;padding:6px 10px;border:4px solid var(--ink);border-radius:0;background:#fffaf0;color:var(--ink)}#lbf small{font-size:17px;line-height:1.05;display:block}#lbm{margin:4px 0;font-size:22px}#lbm:empty{display:none}
 #lbl{list-style:none;margin:0 0 12px;padding:0}#lbl li{display:grid;grid-template-columns:34px 26px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:25px;line-height:1;padding:3px 8px;min-height:36px}#lbl li:nth-child(odd){background:#35193f12}#lbl li.me{background:var(--gold)}#lbl b,#lbl em{font-weight:400;font-style:normal}#lbl b{text-align:right;color:#a3142b}#lbl canvas{width:26px;height:33px;image-rendering:pixelated}#lbl span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+#abo{position:absolute;right:16px;bottom:14px;min-height:44px;padding:4px 16px;font-size:22px}#about{position:fixed;inset:0;z-index:20}#about[hidden]{display:none}#about>div{width:min(100%,560px);max-height:100%;overflow:auto}#about h2{margin:0 0 10px}#crew{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}#crew li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;background:#35193f12}#crew canvas{width:112px;height:120px;image-rendering:auto;display:block}#crew b{font-weight:400;font-size:32px;line-height:1;display:block}#crew em{font-style:normal;color:#a3142b;font-size:24px;line-height:1.05;display:block;margin:1px 0 5px}#crew p{margin:0;font-size:21px;line-height:1.08}#abn{margin:0 0 12px;font-size:20px;line-height:1.1}
+@media(orientation:portrait){#title .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}#title .row #go,#title .row #abo{grid-column:1/-1}#title .row:has(#lbt[hidden]) #abo{grid-column:auto}#title .row #abo{position:static;min-height:36px;padding:0 10px 3px;font-size:19px}#title .row{gap:9px}}
+#about .row{position:sticky;bottom:-1px;background:var(--page,#fff3dc);padding-top:4px}
+@media(max-width:480px){#crew li{grid-template-columns:84px minmax(0,1fr);gap:11px}#crew canvas{width:84px;height:90px}#crew b{font-size:27px}#crew em{font-size:21px}#crew p{font-size:18px}}
+@media(max-height:500px){#about>div{width:min(100%,760px);padding-block:10px}#crew{grid-template-columns:repeat(3,minmax(0,1fr))}#crew li{grid-template-columns:1fr;align-content:start;gap:3px;padding:0 8px 7px}#crew canvas{width:56px;height:60px}#crew b{font-size:23px}#crew em{font-size:18px}#crew p{font-size:16px}#abn{display:none}}
 </style>
 <main id="game">
   <div id="hud" hidden>
@@ -201,7 +206,7 @@ canvas{image-rendering:pixelated}
     <canvas id="cv" tabindex="0" aria-label="Game screen: an open-plan office seen from above"></canvas>
     <div id="title" class="over">
       <div><h1>Billable</h1><p>A day in the life of a consultant</p></div>
-      <div class="row"><button id="go">Start the day</button><button id="lv" class="alt">Pick a level</button><button id="lbt" class="alt" hidden>Leaderboard</button></div><button id="mute" class="alt snd">Sound on</button>
+      <div class="row"><button id="go">Start the day</button><button id="lv" class="alt">Pick a level</button><button id="lbt" class="alt" hidden>Leaderboard</button><button id="abo" class="alt">About</button></div><button id="mute" class="alt snd">Sound on</button>
     </div>
     <div id="cal" tabindex="0" aria-label="Calendar: book each invite in a free slot" hidden>
       <div id="side"><h2>Inbox</h2><div id="box"></div><p id="info"></p><canvas id="you" width="56" height="40"></canvas></div>
@@ -280,6 +285,7 @@ canvas{image-rendering:pixelated}
 @media(max-height:680px) and (min-width:701px),(max-height:500px){#brief{--ic:46px}#day{padding:8px 24px 8px}#what{gap:9px;padding-block:14px}#what h1{font-size:46px}#what>p{font-size:22px}#rules{gap:5px}#rules li{font-size:20px;grid-template-columns:40px minmax(0,1fr)}#rules canvas{width:40px;height:40px}#mood{gap:10px;padding:16px 24px}#mood h2{font-size:28px}#mood .seg{height:16px}}
 @media(max-width:700px) and (min-height:501px),(max-width:900px) and (orientation:portrait) and (min-height:501px){#map li span{display:none}#brief{grid-template-rows:auto auto}#day{padding-bottom:12px}#job{grid-template-columns:minmax(0,1fr)}#mood{gap:10px}}
 </style>
+<div id="about" class="over dim" hidden><div role="dialog" aria-label="About the game"><h2>Who did this?</h2><ul id="crew"></ul><p id="abn">No real consultants were harmed. A few recognised themselves.</p><div class="row"><button id="abx">Back to work</button></div></div></div>
 <div id="board" class="over dim" hidden><div role="dialog" aria-label="Leaderboard"><h2>Leaderboard</h2><form id="lbf" hidden><p id="lbs"></p><label for="lbn">Your nickname</label><div class="row"><input id="lbn" maxlength="14" autocomplete="nickname" enterkeyhint="send"><button id="lba">Add me</button></div><small>Everyone with the game can see your nickname and score.</small></form><p id="lbm" role="status"></p><ol id="lbl"></ol><div class="row"><button id="lbx" class="alt">Close</button></div></div></div>
 <section id="sum" class="scr" hidden><canvas id="card" width="1080" height="1080" role="img"></canvas><div id="sbox"><h1>That was your day</h1><p id="spts"></p><p>It is 23:59. Tomorrow starts at 08:45.</p><div class="row"><button id="lbo" class="alt" hidden>Leaderboard</button><button id="ssave">Save the picture</button><button id="snew" class="alt">Play the day again</button><button class="alt home">Main menu</button></div><p id="smsg" role="status"></p></div></section>
 <section id="brief" class="scr" hidden>
@@ -1825,6 +1831,40 @@ function count(k){
   try{fetch(BOARD+'/stats/'+day+'/'+(tap()?'p':'c')+'_'+k+'.json?print=silent',{method:'PUT',body:'{".sv":{"increment":1}}',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})}catch(e){}
 }
 count('open');
+
+/* ---------- About: who made this ---------- */
+const CREW=[
+ {n:'Shai',r:'Chief Scope Creep Officer',t:'Had the idea. Then "one small thing". Then 40 more.',p:{sty:'short',skin:'#f0b98d',hair:'#3a2a2c',shirt:'#1f1a26',pants:'#35506b'},x:'shai'},
+ {n:'Raz',r:'Shai\'s son, and Head of "That Was Easy"',t:'Broke every level, then asked for harder ones. Always in red: Hapoel Tel Aviv.',p:{sty:'short',skin:'#f0b98d',hair:'#6b3a22',shirt:'#d7263d',pants:'#35506b'},x:'raz'},
+ {n:'Claude',r:'Senior Vice Box Mover',t:'An AI. Drew every pixel. Never once asked for a lunch break.',bot:1}];
+/* small details, in half pixels, on top of the normal game character */
+const EXTRA={
+ shai:r=>{const k='#f0b98d',b='#bf9474',h='#3a2a2c';
+  r(-3,-20.5,6,1,INK);r(-2,-20,1.5,1,h);r(.5,-20.5,1.5,1.5,h);r(-3.5,-19.5,1,1,h);r(-3,-17,1,1,k);r(2,-17,1,1,k);r(-4,-16,.5,2,'#6e5a58');r(3.5,-16,.5,2,'#6e5a58');
+  r(-4,-13,.5,2,b);r(3.5,-13,.5,2,b);r(-3.5,-12,7,1,b);r(-3.5,-11,7,1,b);r(-3,-12.5,1,.5,k);r(2,-12.5,1,.5,k);r(-1.5,-11.5,3,.5,'#fff8ec');r(-1.5,-11,3,.5,'#b5475a');r(-2,-12,.5,.5,'#b5475a');r(1.5,-12,.5,.5,'#b5475a');
+  r(-2.5,-15,2,.5,h);r(.5,-15,2,.5,h);r(-1.5,-10,3,.5,k);r(-1,-9.5,2,1,k);r(-.5,-8.5,1,.5,k)},
+ raz:r=>{r(-3,-15,6,3,'#f0b98d');for(const a of[-3.5,.5]){r(a+.5,-15,2,.5,INK);r(a,-14.5,3,2,INK);r(a+.5,-12.5,2,.5,INK);r(a+.5,-14.5,2,2,'#e8f7fb');r(a+1,-14.5,1,1.5,INK);r(a+1,-14.5,.5,.5,'#fff')}r(-.5,-14,1,.5,INK);r(-4,-14,.5,.5,INK);r(3.5,-14,.5,.5,INK);r(-1.5,-11.5,3,.5,'#fff8ec');r(-1,-11,2,.5,'#b5475a');
+  for(let i=0;i<8;i++)r(-4+i,-10,1,1.5,i%2?'#fff8ec':'#a3142b');r(1.5,-8.5,2,3.5,'#a3142b');r(1.5,-7.5,2,1,'#fff8ec');r(1.5,-5.5,2,.5,'#fff8ec');r(-4,-8.5,8,.5,'#8a1027')}};
+/* the AI on the team: a friendly little office robot, my own design */
+function robot(x,X,Y,tm){
+  const q=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(X+a,Y+b,w,h)},bob=(tm*1.5|0)%2,wink=(tm%3.4)<.14;
+  q(-5,1,11,2,'#35193f44');q(-4,-4,3,5,INK);q(2,-4,3,5,INK);q(-6,-13,13,10,INK);q(-5,-12,11,8,'#f08a3c');q(-5,-6,11,2,'#c9622a');q(-1,-12,3,6,'#fff3dc');q(0,-12,1,7,'#136f73');q(0,-12,1,1,'#0c4a4f');
+  q(-8,-12+bob,2,6,INK);q(7,-12-bob+1,2,6,INK);
+  q(-7,-25,15,12,INK);q(-6,-24,13,10,'#f08a3c');q(-6,-24,13,1,'#ffb574');q(-6,-15,13,1,'#c9622a');q(-5,-22,11,6,'#2b1a4a');if(wink){q(-3,-19,3,1,'#8fd3c0');q(2,-19,3,1,'#8fd3c0')}else{q(-3,-21,2,3,'#8fd3c0');q(3,-21,2,3,'#8fd3c0')}q(-1,-17,3,1,'#8fd3c0');
+  q(0,-29,1,4,INK);q(-1,-31+bob,3,3,INK);q(0,-30+bob,1,1,'#ffd36e');
+}
+let abT=0;
+function abDraw(){
+  if($('about').hidden)return;const tm=performance.now()/1000;
+  document.querySelectorAll('#crew canvas').forEach((v,i)=>{const x=v.getContext('2d'),m=CREW[i],f=calm?0:(tm*2+i|0)%4===3?1:0;x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.fillStyle=['#8fd3c0','#ffe08a','#c9b3e0'][i];x.fillRect(0,0,224,240);x.fillStyle='#ffffff55';x.fillRect(0,180,224,60);
+    if(m.bot){x.setTransform(6,0,0,6,109,222);robot(x,0,0,calm?1:tm)}else{x.setTransform(10,0,0,10,112,224);person(x,0,0,'down',f,m.p);x.translate(0,f?-1:0);EXTRA[m.x]((a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h)})}});
+  abT=setTimeout(abDraw,calm?1e6:120);
+}
+$('crew').innerHTML=CREW.map(()=>'<li><canvas width="224" height="240"></canvas><div><b></b><em></em><p></p></div></li>').join('');
+[...$('crew').children].forEach((li,i)=>{const m=CREW[i];li.querySelector('b').textContent=m.n;li.querySelector('em').textContent=m.r;li.querySelector('p').textContent=m.t});
+$('abo').onclick=()=>{$('about').hidden=false;clearTimeout(abT);abDraw();$('abx').focus({preventScroll:true})};
+const abClose=()=>{$('about').hidden=true;clearTimeout(abT);$('abo').focus({preventScroll:true})};
+$('abx').onclick=abClose;$('about').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')abClose()});
 
 /* ---------- Draw ---------- */
 const cv=$('cv');let c=cv.getContext('2d');
