@@ -1783,7 +1783,7 @@ function padRoom(){
 }
 
 /* ---------- Leaderboard: nickname, day score, character. Works only when BOARD is set. ---------- */
-const BOARD='',boardOn=BOARD.startsWith('https://');
+const BOARD='https://billable-de282-default-rtdb.europe-west1.firebasedatabase.app',boardOn=BOARD.startsWith('https://');
 let lbRows=null,lbBusy=false;
 const lbGet=(k,d='')=>{try{return localStorage.getItem('billable.lb.'+k)||d}catch(e){return d}},lbPut=(k,v)=>{try{localStorage.setItem('billable.lb.'+k,v)}catch(e){}};
 let lbId=lbGet('id');if(!/^[a-z0-9]{12}$/.test(lbId)){lbId=Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');lbPut('id',lbId)}
