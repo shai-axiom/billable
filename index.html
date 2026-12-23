@@ -169,6 +169,11 @@ canvas{image-rendering:pixelated}
 @media(max-width:700px) and (min-height:501px),(max-width:900px) and (orientation:portrait) and (min-height:501px){#note{padding:3px 10px}#note b{font-size:27px!important}#note span{font-size:20px}}
 @media(max-height:500px){#note b{font-size:22px!important}#note span{font-size:19px}#what .row button{padding:0 12px;font-size:20px}}
 @media(max-width:360px),(max-height:360px){#cof:not([hidden])~#swap{display:none}#what .row{gap:8px}#what .row button{padding:0 10px;font-size:22px}}
+#end #epts{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;margin:0 0 16px;font-size:24px;line-height:1.05}#epts b{font-weight:400;background:var(--gold);color:var(--ink);padding:2px 10px 4px}#epts span[hidden]{display:none}#sbox #spts{color:var(--gold)}#sbox #spts:empty{display:none}
+@media(max-height:500px){#end #epts{font-size:20px;margin-bottom:9px}}
+#end .row{position:sticky;bottom:-1px;background:var(--paper);padding-top:6px;z-index:1}
+@media(max-width:360px){#end .dim>div,#end>div{padding:12px 14px 12px}#end h2{font-size:32px;margin:0}#end p{font-size:20px;margin:4px 0 8px;line-height:1.05}#end dt{font-size:16px}#end dd{font-size:26px}#end dl{margin-bottom:8px}#end #epts{font-size:18px;margin-bottom:8px;gap:2px 10px}#end button{min-height:46px;font-size:21px;padding:0 12px}#end .row{gap:8px}}
+@media(max-height:360px){#end>div{padding:4px 14px 6px}#end h2{font-size:26px;margin:0}#end p{font-size:18px;margin:2px 0 5px;line-height:1.05}#end dt{font-size:15px}#end dd{font-size:21px;line-height:1}#end dl{margin-bottom:3px}#end #epts{font-size:18px;margin-bottom:5px}#end button{min-height:44px}#end .row{padding-top:3px}}
 </style>
 <main id="game">
   <div id="hud" hidden>
@@ -208,7 +213,7 @@ canvas{image-rendering:pixelated}
     </div></div>
     <div id="end" class="over dim" hidden><div role="dialog" aria-label="Result">
       <h2 id="eh"></h2><p id="ep"></p>
-      <dl id="ed"></dl>
+      <dl id="ed"></dl><p id="epts"></p>
       <div class="row"><button id="next">Continue the day</button><button id="again" class="alt">Try again</button><button class="alt home">Main menu</button></div>
     </div></div>
   </div>
@@ -260,7 +265,7 @@ canvas{image-rendering:pixelated}
 @media(max-height:680px) and (min-width:701px),(max-height:500px){#brief{--ic:46px}#day{padding:8px 24px 8px}#what{gap:9px;padding-block:14px}#what h1{font-size:46px}#what>p{font-size:22px}#rules{gap:5px}#rules li{font-size:20px;grid-template-columns:40px minmax(0,1fr)}#rules canvas{width:40px;height:40px}#mood{gap:10px;padding:16px 24px}#mood h2{font-size:28px}#mood .seg{height:16px}}
 @media(max-width:700px) and (min-height:501px),(max-width:900px) and (orientation:portrait) and (min-height:501px){#map li span{display:none}#brief{grid-template-rows:auto auto}#day{padding-bottom:12px}#job{grid-template-columns:minmax(0,1fr)}#mood{gap:10px}}
 </style>
-<section id="sum" class="scr" hidden><canvas id="card" width="1080" height="1080" role="img"></canvas><div id="sbox"><h1>That was your day</h1><p>It is 23:59. Tomorrow starts at 08:45.</p><div class="row"><button id="ssave">Save the picture</button><button id="snew" class="alt">Play the day again</button><button class="alt home">Main menu</button></div><p id="smsg" role="status"></p></div></section>
+<section id="sum" class="scr" hidden><canvas id="card" width="1080" height="1080" role="img"></canvas><div id="sbox"><h1>That was your day</h1><p id="spts"></p><p>It is 23:59. Tomorrow starts at 08:45.</p><div class="row"><button id="ssave">Save the picture</button><button id="snew" class="alt">Play the day again</button><button class="alt home">Main menu</button></div><p id="smsg" role="status"></p></div></section>
 <section id="brief" class="scr" hidden>
   <div id="day"><ol id="map" aria-label="Your day"></ol></div>
   <div id="job">
@@ -644,7 +649,7 @@ function finish(ok){
 }
 const clockStr=()=>{const m=45+Math.floor((TOTAL-left)/TOTAL*15);return m>=60?'09:00':'08:'+m};
 
-function result(h,p,rows){
+function result(h,p,rows){points(rows);
   $('eh').textContent=h;$('ep').textContent=p;$('ed').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('next').textContent=stop>=6?'End the day':'Continue the day';setTimeout(()=>{if(mode==='end'){$('end').hidden=false;$('next').focus({preventScroll:true})}},1300);
 }
@@ -662,8 +667,8 @@ function show(id){noteT=0;$('note').hidden=true;setLids(0);$('sco').hidden=true;
 let goTo=0;
 function toTitle(){mode='title';was='play';stop=0;keys={};held=false;path=null;bubble=null;floats=[];parts=[];show('game');for(const i of ['hud','cal','lun','lbar','cli','end','pause','toast','bump','levels'])$(i).hidden=true;$('title').hidden=$('cv').hidden=false;setStop(0);size();$('go').focus({preventScroll:true})}
 /* a new day starts fresh; a single level starts with a normal day's energy */
-function newDay(){coffees=CUPS;dayRes=[];meters={e:70,c:50,b:0};goTo=0;toPick()}
-function oneLevel(k){coffees=CUPS;dayRes=[];meters={e:70,c:50,b:0};toBrief(k)}
+function newDay(){coffees=CUPS;dayRes=[];dayPts=[];fullDay=true;meters={e:70,c:50,b:0};goTo=0;toPick()}
+function oneLevel(k){coffees=CUPS;dayRes=[];dayPts=[];fullDay=false;meters={e:70,c:50,b:0};toBrief(k)}
 function levels(){
   const best=(k,u,p='')=>{let v=0;try{v=+localStorage.getItem('billable.'+k)||0}catch(e){}return v?'Best: '+p+v+u:''},B=[best('seat.best',' min early'),best('cal.spare',' min early'),best('lunch.best',' tables left'),best('cli.spare',' min early'),best('sco.top','','round '),best('ali.top','','round '),best('fin.top','','round ')];
   $('list').innerHTML=GAMES.map((_,k)=>`<button data-k="${k}"><span>${DAY[k].t}</span><span>${DAY[k].n}</span><small>${B[k]||''}</small></button>`).join('');$('levels').hidden=false;$('list').firstChild.focus();
@@ -1301,7 +1306,7 @@ function scoUpdate(dt){
 }
 function endScope(ok){const mostly=SC.wrong>SC.stopped/2;
   mode='end';$('spop').hidden=true;SC.came+=SC.stopped;const all=Math.max(1,SC.came),score=ok?Math.max(0,Math.round((SC.stopped/all*.8+Math.max(0,1-SC.wrong/6)*.2)*100)):0;let a,b;
-  if(!ok){a=mostly?'You kicked out the project':'The project collapsed';b=mostly?'Nothing was left in scope. The client has a very empty table, in two halves.':'It now includes an app, a podcast and a horse. The deadline has not moved.';meters.e=Math.max(5,meters.e-15);meters.c=Math.max(0,meters.c-8);if(SC.stopped<4)try{localStorage.removeItem('billable.sco.arrows')}catch(e){}}
+  if(!ok){a=mostly?'You kicked out the project':'The project collapsed';b=mostly?'Nothing was left in scope. The client has a very empty table, in two halves.':'It now includes an app, a podcast and a horse. The deadline has not moved.';meters.c=Math.max(0,meters.c-8);if(SC.stopped<4)try{localStorage.removeItem('billable.sco.arrows')}catch(e){}}
   else{if(SC.hp===TABLE){a='Scope under control';b='You delivered exactly what was agreed. Lawyers are framing the contract.'}else if(SC.hp>=2){a='Delivered, more or less';b='A few extras got in. You will be maintaining them forever.'}else{a='Delivered on one leg';b='The table is held together by tape and goodwill.'}meters.b=Math.min(100,meters.b+30);meters.c=Math.min(100,meters.c+6)}
   let best=score;try{best=Math.max(score,+localStorage.getItem('billable.sco.best')||0);localStorage.setItem('billable.sco.best',best)}catch(e){}
   const top=Math.max(scoNum('top'),ok?SC.round:0),nx=clamp(SC.round+(ok?1:-1),1,TOP);if(ok){scoSave('top',top);b+=SC.round<TOP?' Next time: round '+nx+', faster.':' That was the fastest round there is.'}else if(nx<SC.round)b+=' Next time is a little slower.';memRound=nx;scoSave('round',nx);
@@ -1454,8 +1459,8 @@ function aliUpdate(dt){
 }
 function endAlign(ok){
   mode='end';$('spop').hidden=true;const score=ok?Math.min(100,Math.round(AL.sum/SLIDES*135)):0,top=Math.max(aliGet('top'),ok?AL.round:0),nx=clamp(AL.round+(ok?1:-1),1,ATOP);let a,b;
-  if(ok){a=!AL.miss?'Perfectly aligned':AL.miss===1?'Aligned enough':'Aligned, barely';b=['He looks at the slide for a long time. "Yes," he says, and goes home.','One slide has his fingerprints on it. You fixed it when he left.','He says it looked better before. He means before you both touched it.'][AL.miss];meters.b=Math.min(100,meters.b+15);meters.c=Math.min(100,meters.c+3);meters.e=Math.max(5,meters.e-5);aliPut('top',top);b+=AL.round<ATOP?' Next time: round '+nx+', faster.':' That was the fastest round there is.'}
-  else{a='He kept the mouse';b='The partner is now making the slides himself. In a font you do not have.';meters.e=Math.max(5,meters.e-15);if(nx<AL.round)b+=' Next time is a little slower.';if(AL.done<2)try{localStorage.removeItem('billable.ali.known')}catch(e){}}
+  if(ok){a=!AL.miss?'Perfectly aligned':AL.miss===1?'Aligned enough':'Aligned, barely';b=['He looks at the slide for a long time. "Yes," he says, and goes home.','One slide has his fingerprints on it. You fixed it when he left.','He says it looked better before. He means before you both touched it.'][AL.miss];meters.b=Math.min(100,meters.b+15);meters.c=Math.min(100,meters.c+3);aliPut('top',top);b+=AL.round<ATOP?' Next time: round '+nx+', faster.':' That was the fastest round there is.'}
+  else{a='He kept the mouse';b='The partner is now making the slides himself. In a font you do not have.';if(nx<AL.round)b+=' Next time is a little slower.';if(AL.done<2)try{localStorage.removeItem('billable.ali.known')}catch(e){}}
   aliRound=nx;aliPut('round',nx);dayRes[stop]=ok?1:0;tire(ok);ok?sfx.win(!AL.miss?9:AL.miss===1?4:1):sfx.lose();bars();say(ok?'Slides approved':'Slides taken',ok?'Do not touch anything.':'Fix the box before he reaches you.');
   result(a,b,[['Slides fixed',AL.done+' of '+SLIDES],['Score',score+'%'],['Best round won',top||'None yet']]);
 }
@@ -1578,8 +1583,8 @@ function finUpdate(dt){
 }
 function endFinal(ok){
   mode='end';$('spop').hidden=true;const miss=CELLS-FN.bat,score=ok?Math.min(100,Math.round(70+FN.quick/SENDS*45-miss*15)):0,top=Math.max(finGet('top'),ok?FN.round:0),nx=clamp(FN.round+(ok?1:-1),1,FTOP);let a,b;
-  if(ok){a=['Final. Really final.','Final, on the second try','Sent on the last battery bar'][miss];b=['The right file, before midnight. The client will open it on Thursday.','The right file went out. So did something else. Nobody has mentioned it.','The screen went black one second after "Sent". You will never know.'][miss];meters.b=Math.min(100,meters.b+20);meters.c=Math.min(100,meters.c+[8,5,2][miss]);meters.e=Math.max(5,meters.e-10);finPut('top',top);b+=FN.round<FTOP?' Next time: round '+nx+', faster.':' That was the fastest round there is.'}
-  else{a='The laptop died';b=FN.last==='cat'?'The client now has a photo of your cat. She likes the cat.':FN.last==='pizza'?'The client now has your lunch order. She has a question about the olives.':FN.last==='old'?'The client now has version 2. She says it is the best one yet.':FN.last?'The client now has an empty file. She calls it "refreshingly simple".':'Nothing was sent. Your charger is in the office. You are not.';meters.e=Math.max(5,meters.e-15);meters.c=Math.max(0,meters.c-5);if(nx<FN.round)b+=' Next time is a little slower.';if(FN.sent<1)try{localStorage.removeItem('billable.fin.known')}catch(e){}}
+  if(ok){a=['Final. Really final.','Final, on the second try','Sent on the last battery bar'][miss];b=['The right file, before midnight. The client will open it on Thursday.','The right file went out. So did something else. Nobody has mentioned it.','The screen went black one second after "Sent". You will never know.'][miss];meters.b=Math.min(100,meters.b+20);meters.c=Math.min(100,meters.c+[8,5,2][miss]);finPut('top',top);b+=FN.round<FTOP?' Next time: round '+nx+', faster.':' That was the fastest round there is.'}
+  else{a='The laptop died';b=FN.last==='cat'?'The client now has a photo of your cat. She likes the cat.':FN.last==='pizza'?'The client now has your lunch order. She has a question about the olives.':FN.last==='old'?'The client now has version 2. She says it is the best one yet.':FN.last?'The client now has an empty file. She calls it "refreshingly simple".':'Nothing was sent. Your charger is in the office. You are not.';meters.c=Math.max(0,meters.c-5);if(nx<FN.round)b+=' Next time is a little slower.';if(FN.sent<1)try{localStorage.removeItem('billable.fin.known')}catch(e){}}
   finRound=nx;finPut('round',nx);dayRes[stop]=ok?1:0;tire(ok);ok?sfx.win(!miss?9:miss===1?4:1):sfx.lose();bars();say(ok?'Sent':'Not sent',ok?'Good night.':'Keep your eye on the right file.');
   result(a,b,[['Files sent',FN.sent+' of '+SENDS],['Score',score+'%'],['Best round won',top||'None yet']]);
 }
@@ -1646,10 +1651,10 @@ const verdict=()=>{
   if(n<4)return['A very short day','Some people call this part-time.'];
   if(w===7)return['Partner material','You did everything. Your reward is more of it.'];
   if(w<=2)return['Working from the stairs','Nothing worked today. The invoice is still going out.'];
-  if(m.e<=30)return['Running on crackers','You are technically awake. It counts.'];
   if(m.c>=85)return['The client asks for you','By name. At weekends.'];
   if(m.b>=75)return['A walking invoice','Even this sentence is billable.'];
   if(m.c<=35)return['A brave communicator','The client is still thinking about what you said.'];
+  if(m.e<=15)return['Running on crackers','You are technically awake. It counts.'];
   return['Solid. Billable.','Nobody noticed anything. That is the job.']};
 function dayCard(){
   const v=$('card'),x=v.getContext('2d'),o=c,G=(t,X,y,n,k,al='left')=>{x.font=n+'px "Jersey 10",sans-serif';x.fillStyle=k;x.textAlign=al;x.textBaseline='top';x.fillText(t,X,y)},[a,b]=verdict();x.imageSmoothingEnabled=false;x.setTransform(3,0,0,3,0,0);c=x;
@@ -1665,11 +1670,11 @@ function dayCard(){
     rc(16,238,328,2,'#d9c3a3');
     DAY.forEach((d,k)=>{const X=16+k*47.4|0,u=dayRes[k];rc(X,247,43,43,INK);rc(X+1,248,41,41,u===1?'#8fd3c0':u===0?'#ffb3a7':'#e6d3b8');d.i.forEach((r,j)=>[...r].forEach((p,i)=>{if(PAL[p])rc(X+7+i*3,254+j*3,3,3,u===undefined?'#b9a58c':PAL[p])}));
       G(d.t,X+21,291,16,INK,'center');if(u!==undefined){rc(X+28,241,17,17,INK);rc(X+29,242,15,15,u?'#2f8f5b':'#d7263d');if(u)for(const[p,q]of[[3,7],[4,8],[5,9],[6,8],[7,7],[8,6],[9,5],[10,4]])rc(X+29+p,242+q-1,2,3,'#fff');else for(let i=0;i<8;i++){rc(X+32+i,245+i,2,2,'#fff');rc(X+39-i,245+i,2,2,'#fff')}}});
-    rc(0,316,360,44,INK);const w=dayRes.filter(x=>x===1).length;G(w+' of 7 survived',16,326,26,'#ffd36e');G(LINK,344,331,19,'#fff3dc','right');
+    rc(0,316,360,44,INK);const w=dayRes.filter(x=>x===1).length;G(dayTotal()+' points',16,320,36,'#ffd36e');G(w+' of 7 survived',344,320,17,'#8fd3c0','right');G(LINK,344,337,18,'#fff3dc','right');
   }finally{c=o;x.textAlign='left'}
-  v.setAttribute('aria-label','Your day: '+a+'. '+b+' '+dayRes.filter(x=>x===1).length+' of 7 won. Energy '+Math.round(meters.e)+', client happiness '+Math.round(meters.c)+', billable hours '+Math.round(meters.b)+' out of 100.');
+  v.setAttribute('aria-label','Your day: '+a+'. '+b+' '+dayRes.filter(x=>x===1).length+' of 7 won, '+dayTotal()+' points. Energy '+Math.round(meters.e)+', client happiness '+Math.round(meters.c)+', billable hours '+Math.round(meters.b)+' out of 100.');
 }
-function dayOver(){mode='sum';show('sum');$('smsg').textContent='';dayCard();if(document.fonts)document.fonts.ready.then(()=>mode==='sum'&&dayCard());sfx.stage();$('snew').focus({preventScroll:true})}
+function dayOver(){mode='sum';show('sum');$('smsg').textContent='';$('spts').textContent=dayBest();dayCard();if(document.fonts)document.fonts.ready.then(()=>mode==='sum'&&dayCard());sfx.stage();$('snew').focus({preventScroll:true})}
 const cardBlob=()=>new Promise((y,n)=>{try{$('card').toBlob(b=>b?y(b):n())}catch(e){n(e)}});
 $('ssave').onclick=async()=>{
   try{const b=await cardBlob(),f=typeof File==='function'?new File([b],'my-billable-day.png',{type:'image/png'}):null;
@@ -1680,8 +1685,8 @@ $('snew').onclick=()=>newDay();
 
 /* ---------- Energy: tired eyes, coffee, and short messages in the goal bar ---------- */
 const CUPS=3;let coffees=CUPS,lidT=4,lidA=0,lidP=-1,noteT=0;
-/* what a level costs you: [won, lost]. Levels not listed handle it themselves. */
-const COST={1:[8,15],3:[8,15],4:[8,0],5:[3,0]};
+/* what a level costs you: [won, lost]. The first level and lunch handle it themselves. */
+const COST={1:[25,30],3:[25,30],4:[25,30],5:[25,30],6:[10,15]};
 function tire(ok){const v=COST[stop];if(v)meters.e=Math.max(5,meters.e-v[ok?0:1])}
 const sleepy=()=>meters.e<=15?2:meters.e<=30?1:0;
 const awakeGame=()=>mode==='play'||mode==='cal'&&!C.teach||mode==='lun'&&L.go||mode==='cli'&&M.intro===null||mode==='sco'&&!SC.lesson&&!SC.over||mode==='ali'&&!AL.lesson&&!AL.over||mode==='fin'&&!FN.lesson&&!FN.over;
@@ -1699,6 +1704,21 @@ function coffeeUI(msg){
   const p=$('tired');p.hidden=stop===0||!(s||msg);p.textContent=msg&&!s?msg:s?(coffees?'You are tired. Your eyes will keep closing. Coffee helps.':'You are tired, and the coffee is gone. Good luck.'):'';
 }
 $('cof').onclick=()=>{if(!coffees||meters.e>=100)return;coffees--;meters.e=Math.min(100,meters.e+25);dayMeters={...meters};bars();sfx.cup();coffeeUI('Much better.');if($('cof').disabled)$('play').focus({preventScroll:true})};
+
+/* ---------- Points: every level gives up to 100, faster rounds give more ---------- */
+/* each entry reads the level's result: [how well it was won 0-1, how far a lost one got 0-1, round] */
+let dayPts=[],fullDay=false;const lead=v=>parseInt(v,10)||0;
+const RATE=[r=>[lead(r[0][1])/10,tries/4,1],r=>[lead(r[1][1])/60,lead(r[0][1])/TARGET,1],r=>[lead(r[0][1])/5,L.k/3,1],r=>[lead(r[1][1])/45,lead(r[0][1])/4,1],
+ r=>[lead(r[1][1])/100,SC.done/NEED,SC.round],r=>[lead(r[1][1])/100,AL.done/SLIDES,AL.round],r=>[(lead(r[1][1])-40)/60,FN.sent/SENDS,FN.round]];
+const dayTotal=()=>dayPts.reduce((a,b)=>a+(b||0),0);
+function points(rows){
+  const[q,far,round]=RATE[stop](rows),ok=dayRes[stop]===1,p=Math.round(ok?60+40*clamp(q,0,1)+10*(round-1):30*clamp(far,0,1)),e=Math.round(meters.e-dayMeters.e);dayPts[stop]=p;
+  $('epts').innerHTML='<b></b><span></span><span></span>';const[a,b,d]=$('epts').children;a.textContent='+'+p+' points';b.textContent=e?(e>0?'+':'-')+Math.abs(e)+' energy':'';b.hidden=!e;d.textContent='Total: '+dayTotal();d.hidden=!fullDay||stop===0;
+}
+function dayBest(){
+  const t=dayTotal();if(!fullDay||dayRes.filter(x=>x!==undefined).length<7)return'';let o=0;try{o=+localStorage.getItem('billable.day.best')||0;localStorage.setItem('billable.day.best',Math.max(o,t))}catch(e){}
+  return t+' points. '+(o&&t>o?'A new personal best!':o?'Your best is '+Math.max(o,t)+'.':'That is your first full day.');
+}
 
 /* ---------- Draw ---------- */
 const cv=$('cv');let c=cv.getContext('2d');
