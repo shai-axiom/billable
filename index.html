@@ -162,6 +162,13 @@ canvas{image-rendering:pixelated}
 #sum{background:var(--ink);color:#fff3dc;display:grid;grid-template-columns:auto minmax(0,360px);gap:clamp(18px,3vw,44px);align-items:center;justify-content:center;align-content:center;padding:16px}#sum[hidden]{display:none}#card{display:block;width:min(calc(100dvh - 32px),calc(100vw - 420px),900px);height:auto;box-shadow:0 0 0 5px var(--gold);image-rendering:auto}#sbox h1{font-size:46px;line-height:1;margin:0 0 8px}#sbox p{font-size:24px;line-height:1.1;margin:0 0 18px}#sbox .row{display:grid;gap:14px}#sbox #smsg{margin:16px 0 0;min-height:1.1em;color:var(--gold);font-size:21px}
 @media(max-width:760px) and (min-height:501px),(orientation:portrait){#sum{grid-template-columns:minmax(0,560px);gap:16px;align-content:start;padding:14px 14px 20px}#card{width:min(100%,calc(100dvh - 250px));min-width:min(100%,290px);margin:5px auto 0}#sbox h1{display:none}#sbox p{margin-bottom:10px;font-size:21px;text-align:center}#sbox .row{gap:10px}}
 @media(max-height:500px){#sum{gap:16px;padding:10px;grid-template-columns:auto minmax(0,250px)}#card{width:min(calc(100dvh - 30px),calc(100vw - 300px))}#sbox h1{font-size:30px;margin-bottom:3px}#sbox p{font-size:18px;margin-bottom:9px}#sbox .row{gap:10px}#sbox button{min-height:44px;font-size:22px}#sbox #smsg{margin-top:8px;font-size:17px}}
+#lbar{position:relative}#note{position:absolute;inset:0;background:var(--gold);color:var(--ink);display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;gap:0 14px;padding:4px 18px;line-height:1;overflow:hidden}#note[hidden]{display:none}#note b{font-weight:400;font-size:34px!important}#note span{font-size:25px}
+#lids{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}#lids[hidden]{display:none}#lids i{position:absolute;left:0;right:0;height:var(--p,0);background:#24122e}#lids i:first-child{top:0;border-bottom:8px solid #0f0615}#lids i:last-child{bottom:0;border-top:8px solid #0f0615}#lids i:first-child::after{content:"zzz";position:absolute;right:12%;bottom:10px;font:400 44px/1 "Jersey 10",sans-serif;color:var(--gold)}
+#en.low .seg i.on{animation:low .7s steps(2) infinite}@keyframes low{50%{background:#ffd36e}}
+#cof:disabled{opacity:.5;cursor:default}#cof.need{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #c98f2e}#mood #tired{color:var(--gold);font-size:22px;line-height:1.05;margin:8px 0 0}
+@media(max-width:700px) and (min-height:501px),(max-width:900px) and (orientation:portrait) and (min-height:501px){#note{padding:3px 10px}#note b{font-size:27px!important}#note span{font-size:20px}}
+@media(max-height:500px){#note b{font-size:22px!important}#note span{font-size:19px}#what .row button{padding:0 12px;font-size:20px}}
+@media(max-width:360px),(max-height:360px){#cof:not([hidden])~#swap{display:none}#what .row{gap:8px}#what .row button{padding:0 10px;font-size:22px}}
 </style>
 <main id="game">
   <div id="hud" hidden>
@@ -171,7 +178,7 @@ canvas{image-rendering:pixelated}
     <button class="alt snd">Sound on</button>
     <button id="pz">Pause</button>
   </div>
-  <div id="lbar" hidden><b id="lh"></b><span id="ln"></span><div class="tri" id="tri"><i><u id="lf0"></u></i><i><u id="lf1"></u></i><i><u id="lf2"></u></i><i class="x4"><u id="lf3"></u></i></div></div>
+  <div id="lbar" hidden><b id="lh"></b><span id="ln"></span><div class="tri" id="tri"><i><u id="lf0"></u></i><i><u id="lf1"></u></i><i><u id="lf2"></u></i><i class="x4"><u id="lf3"></u></i></div><div id="note" role="status" hidden><b></b><span></span></div></div>
   <div id="stage">
     <canvas id="cv" tabindex="0" aria-label="Game screen: an open-plan office seen from above"></canvas>
     <div id="title" class="over">
@@ -188,6 +195,7 @@ canvas{image-rendering:pixelated}
       <div id="bcol"><h2>Your bingo card</h2><div id="bcard"></div><p id="bhint" role="status"></p></div>
       <div id="ans"></div>
     </div>
+    <div id="lids" aria-hidden="true" hidden><i></i><i></i></div>
     <div id="sco" hidden><div id="spop" role="status" hidden><b></b><span></span></div></div>
     <div id="toast" role="status" hidden></div>
     <div id="bump" hidden><canvas id="bf" width="22" height="28"></canvas><div role="status"><b id="bq"></b><p id="bi"></p><div id="dots"></div><div id="left"><i id="lt"></i></div></div><button id="nod"></button></div>
@@ -256,8 +264,8 @@ canvas{image-rendering:pixelated}
 <section id="brief" class="scr" hidden>
   <div id="day"><ol id="map" aria-label="Your day"></ol></div>
   <div id="job">
-    <div id="what"><h1 id="bh"></h1><p id="bp"></p><ul id="rules"></ul><div class="row"><button id="play">Start</button><button id="swap" class="alt">Change player</button><button class="alt home">Main menu</button></div></div>
-    <div id="mood"><h2>How the day is going</h2><div>Energy<div class="seg" id="b0" style="--c:#ffd36e"></div></div><div>Client happiness<div class="seg" id="b1" style="--c:#8fd3c0"></div></div><div>Billable hours<div class="seg" id="b2" style="--c:#fff3dc"></div></div></div>
+    <div id="what"><h1 id="bh"></h1><p id="bp"></p><ul id="rules"></ul><div class="row"><button id="play">Start</button><button id="cof" class="alt" hidden></button><button id="swap" class="alt">Change player</button><button class="alt home">Main menu</button></div></div>
+    <div id="mood"><h2>How the day is going</h2><div>Energy<div class="seg" id="b0" style="--c:#ffd36e"></div><p id="tired" role="status" hidden></p></div><div>Client happiness<div class="seg" id="b1" style="--c:#8fd3c0"></div></div><div>Billable hours<div class="seg" id="b2" style="--c:#fff3dc"></div></div></div>
   </div>
 </section>
 <style>
@@ -418,6 +426,7 @@ function synth(x){
     send:t=>{hiss(fx,t,.35,.3,'bandpass',1800);for(let i=0;i<4;i++)tone(fx,[523,659,784,1047][i],t+i*.07,.13,.24,'pulse')},
     cell:t=>{tone(fx,392,t,.12,.35,'square');tone(fx,311,t+.13,.12,.35,'square');tone(fx,233,t+.26,.3,.35,'square',160)},
     stage:t=>{[392,523,659,784,1047].forEach((f,i)=>{tone(fx,f,t+i*.11,.5,.2,'triangle');tone(fx,f*2,t+i*.11,.3,.08,'sine')})},
+    yawn:t=>{tone(fx,330,t,.3,.2,'sine',420);tone(fx,420,t+.28,.6,.2,'sine',150)},
     shaking:t=>{for(let i=0;i<6;i++)tone(fx,i%2?1320:1047,t+i*.06,.05,.24,'square')},
     nope:t=>{tone(fx,160,t,.09,.26,'square');tone(fx,140,t+.1,.13,.26,'square')},
     lift:t=>tone(fx,300,t,.1,.28,'triangle',620),
@@ -611,7 +620,7 @@ function newTarget(head,sub){
 }
 function pips(done){$('pips').innerHTML=[0,1,2,3].map(i=>`<i class="${done&&i===tries?'ok':i<tries?'x':i===tries?'n':''}"></i>`).join('');$('pips').title='Booking '+(tries+1)+' of 4'}
 const seg=(id,v)=>{$(id).innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<Math.round(v/10)?'on':''}"></i>`).join('')};
-function bars(){seg('h0',meters.e);seg('b0',meters.e);seg('b1',meters.c);seg('b2',meters.b)}
+function bars(){$('en').classList.toggle('low',meters.e<=30);seg('h0',meters.e);seg('b0',meters.e);seg('b1',meters.c);seg('b2',meters.b)}
 function toast(h,t,sec){$('toast').innerHTML='<b></b><span></span>';$('toast').firstChild.textContent=h;$('toast').lastChild.textContent=t;$('toast').hidden=false;toastT=sec;mode='toast'}
 function arrive(){
   if(tries<3){const [k,h,t]=start.issues[tries];target.bad=k;sfx.bad();tries++;
@@ -626,7 +635,7 @@ function finish(ok){
   else if(ok){h='Seated, just';t='You join the 9:00 out of breath and call it "back to back".'}
   else{h='You are on the stairs';t='It is 09:00. You join the call from step seven. The Wi-Fi is excellent.';meters.c=40}
   t+=' Billable hours: 0. Chair-finding has no charge code.';
-  dayRes[stop]=ok?1:0;ok?sfx.win(m):sfx.lose();if(ok){pips(true);P.d='up';P.x=target.cx;P.y=target.cy;for(let i=0;i<40;i++)parts.push({x:P.x,y:P.y-12,a:R()*6.3,v:20+R()*50,k:pick(['#d7263d','#ffd36e','#8fd3c0','#fff8ec']),l:1.4})}
+  dayRes[stop]=ok?1:0;tire(ok);ok?sfx.win(m):sfx.lose();if(ok){pips(true);P.d='up';P.x=target.cx;P.y=target.cy;for(let i=0;i<40;i++)parts.push({x:P.x,y:P.y-12,a:R()*6.3,v:20+R()*50,k:pick(['#d7263d','#ffd36e','#8fd3c0','#fff8ec']),l:1.4})}
   $('ah').textContent=ok?'Checked in: '+target.id:'Booking expired';$('at').textContent=ok?'Your seat is safe until lunch.':'You were marked as a no-show. HR has been notified by the app.';
   bars();
   $('clock').textContent=ok?clockStr():'09:00';
@@ -649,12 +658,12 @@ const BRIEF=[{p:'Get to your booked desk before the 09:00 call. The booking will
  {p:'A bit to the left. No, back. Goal: fix 8 slides before the partner fixes them for you.',r:['The red box is out of line. Move it with the arrow keys until it fits.','Pink lines mean it lines up. Let go, and it locks.','The partner is walking over. Three times too slow and he keeps the mouse.']},
  {p:'Too many copies. One is right. Goal: send the right file 6 times before your battery dies.',r:['The gold file is the right one. Remember it.','They turn over and shuffle. Follow it.','Choose with left and right. Send with up. A wrong file costs battery.']}];
 const GAMES=[()=>start(),()=>startCal(),()=>startLunch(),()=>startClient(),()=>startScope(),()=>startAlign(),()=>startFinal()];
-function show(id){$('sco').hidden=true;for(const s of ['game','pick','brief','sum'])$(s).hidden=s!==id}
+function show(id){noteT=0;$('note').hidden=true;setLids(0);$('sco').hidden=true;for(const s of ['game','pick','brief','sum'])$(s).hidden=s!==id}
 let goTo=0;
 function toTitle(){mode='title';was='play';stop=0;keys={};held=false;path=null;bubble=null;floats=[];parts=[];show('game');for(const i of ['hud','cal','lun','lbar','cli','end','pause','toast','bump','levels'])$(i).hidden=true;$('title').hidden=$('cv').hidden=false;setStop(0);size();$('go').focus({preventScroll:true})}
 /* a new day starts fresh; a single level starts with a normal day's energy */
-function newDay(){dayRes=[];meters={e:70,c:50,b:0};goTo=0;toPick()}
-function oneLevel(k){dayRes=[];meters={e:70,c:50,b:0};toBrief(k)}
+function newDay(){coffees=CUPS;dayRes=[];meters={e:70,c:50,b:0};goTo=0;toPick()}
+function oneLevel(k){coffees=CUPS;dayRes=[];meters={e:70,c:50,b:0};toBrief(k)}
 function levels(){
   const best=(k,u,p='')=>{let v=0;try{v=+localStorage.getItem('billable.'+k)||0}catch(e){}return v?'Best: '+p+v+u:''},B=[best('seat.best',' min early'),best('cal.spare',' min early'),best('lunch.best',' tables left'),best('cli.spare',' min early'),best('sco.top','','round '),best('ali.top','','round '),best('fin.top','','round ')];
   $('list').innerHTML=GAMES.map((_,k)=>`<button data-k="${k}"><span>${DAY[k].t}</span><span>${DAY[k].n}</span><small>${B[k]||''}</small></button>`).join('');$('levels').hidden=false;$('list').firstChild.focus();
@@ -685,7 +694,7 @@ function toBrief(k){
     if(i===0){q(8,18,12,8,INK);q(9,19,10,5,'#d7263d');q(9,19,10,1,'#ff6b6b');q(13,24,2,3,INK);q(6,2,16,9,INK);q(7,3,14,7,'#d7263d');q(12,11,4,2,'#d7263d');q(13,13,2,2,'#d7263d');q(11,5,6,3,'#fff')}
     if(i===1){person(x,11,26,'down',0,{sty:'curly',skin:'#c98a5e',hair:'#2b1a22',shirt:'#c9b3e0',pants:'#4a4460'});q(19,3,7,10,INK);q(20,4,5,8,'#fff');q(22,5,1,4,'#d7263d');q(22,10,1,1,'#d7263d')}
     if(i===2){x.setTransform(1.2,0,0,1.2,13,25);cup(x,0,0)}});
-  $('play').textContent=GAMES[k]?'Start':'Play the day again';$('brief').scrollTop=0;$('play').focus({preventScroll:true});
+  coffeeUI();$('play').textContent=GAMES[k]?'Start':'Play the day again';$('brief').scrollTop=0;$('play').focus({preventScroll:true});
 }
 function pause(on){
   if(on){if(!['play','toast','bump','cal','lun','cli','sco','ali','fin'].includes(mode))return;was=mode;resumeAt=song?at:0;sfx.pause();mode='pause';keys={};held=false;$('pause').hidden=false;$('res').focus({preventScroll:true})}
@@ -729,7 +738,7 @@ function bumpEnd(ok){
   if(ok){dodged++;sfx.free();$('bq').textContent='Escaped!';$('bi').textContent='Polite and quick.';$('nod').textContent='No energy lost';floatText('Escaped!','#136f73')}
   else{sfx.stuck();$('bq').textContent='Stuck in a conversation';$('bi').textContent='Too slow. That took a minute.';$('nod').textContent='-15 energy';energy(-15);left-=TOTAL/15;$('clock').textContent=clockStr()}
 }
-function energy(v){meters.e=clamp(meters.e+v,5,100);bars();floatText((v>0?'+':'-')+Math.abs(v)+' energy',v>0?'#136f73':'#d7263d');const e=$('en');e.className='';void e.offsetWidth;e.className=v>0?'up':'hit'}
+function energy(v){meters.e=clamp(meters.e+v,5,100);bars();floatText((v>0?'+':'-')+Math.abs(v)+' energy',v>0?'#136f73':'#d7263d');const e=$('en');e.className='';void e.offsetWidth;e.className=(v>0?'up':'hit')+(meters.e<=30?' low':'')}
 function floatText(s,k){floats.push({s,k,x:P.x,y:P.y-34,t:1.3})}
 $('bump').onpointerdown=e=>{e.preventDefault();nod()};
 addEventListener('pointerdown',e=>{touch=e.pointerType==='touch'},true);
@@ -757,7 +766,7 @@ function move(dx,dy,v){
   if(dy&&!hit(P.x,P.y+dy*v))P.y+=dy*v;
   else if(dy&&!dx){const cx=(P.x/T|0)*T+8,s=Math.sign(cx-P.x)*Math.min(v,Math.abs(cx-P.x));if(!hit(P.x+s,P.y))P.x+=s}
 }
-function update(dt){
+function update(dt){lids(dt);
   clockT+=dt;parts.forEach(p=>{p.l-=dt;p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt+20*dt});parts=parts.filter(p=>p.l>0);
   if(mode==='toast'){toastT-=dt;if(toastT<=0){$('toast').hidden=true;mode='play';arrive.next&&arrive.next()}return}
   if(mode!=='pause'){floats.forEach(f=>{f.t-=dt;f.y-=14*dt});floats=floats.filter(f=>f.t>0)}
@@ -925,7 +934,7 @@ function endCal(ok){
   meters.b=Math.min(40,h);if(ok)meters.c=Math.min(100,meters.c+8);
   let best=m;try{best=Math.max(m,+localStorage.getItem('billable.cal.spare')||0);localStorage.setItem('billable.cal.spare',best)}catch(e){}
   if(ok&&best>m)b+=' Your best is '+best+' minutes to spare.';
-  dayRes[stop]=ok?1:0;ok?sfx.win(m>=35?9:m>=12?4:1):sfx.lose();bars();$('goal').classList.toggle('full',ok);
+  dayRes[stop]=ok?1:0;tire(ok);ok?sfx.win(m>=35?9:m>=12?4:1):sfx.lose();bars();$('goal').classList.toggle('full',ok);
   say(ok?'Goal reached':'Time is up',ok?TARGET+' hours booked.':'Book the long meetings first, and save the ones that shake.');result(a,b,[['Hours booked',h+'/'+TARGET],['Minutes to spare',m],['Meetings saved',C.kept+' of '+C.moves]]);
 }
 /* pointing: hit a slot to book, hit a shaking meeting to keep it, drag a booked meeting to move it */
@@ -1008,7 +1017,7 @@ function endLunch(ok){
   if(!ok){a='Lunch at your desk';b='The last table is gone. You eat crackers over your keyboard and call it focus time.';meters.e=Math.max(5,meters.e-15)}
   else{b=L.where+' at '+L.when+'. ';if(n>=4){a='Lunch is on!';b+='Eight people agreed on something. Somebody should frame this chat.'}else if(n>=2){a='You got a table';b+='It is next to the toilets, but you are all sitting together.'}else{a='The very last table';b+='Eight people, four chairs. It still counts.'}meters.e=Math.min(100,meters.e+30)}
   b+=ok?' You get 30 energy back.':' That costs 15 energy.';let best=n;try{best=Math.max(n,+localStorage.getItem('billable.lunch.best')||0);localStorage.setItem('billable.lunch.best',best)}catch(e){}
-  dayRes[stop]=ok?1:0;ok?sfx.win(n>=4?9:n>=2?4:1):sfx.lose();bars();say(ok?'Lunch!':'No lunch',ok?'Everybody is actually moving.':'Follow the crowd when it moves.');
+  dayRes[stop]=ok?1:0;tire(ok);ok?sfx.win(n>=4?9:n>=2?4:1):sfx.lose();bars();say(ok?'Lunch!':'No lunch',ok?'Everybody is actually moving.':'Follow the crowd when it moves.');
   result(a,b,[['Tables left',n+'/'+TABLES],['Changes of mind',L.minds],['Best so far',best+'/'+TABLES]]);
 }
 function lunKey(e){const k=KM[e.code];if(k){keys[k]=1;e.preventDefault()}else if(e.code==='Space')e.preventDefault()}
@@ -1185,7 +1194,7 @@ function endClient(how){
   else{a='They signed. Probably.';b='The client nodded, then looked confused, then nodded again. That counts.'}
   meters.c=clamp(meters.c+(ok?10+M.love*4:-15),0,100);if(ok)meters.b=Math.min(100,meters.b+15);
   let best=m;try{best=Math.max(m,+localStorage.getItem('billable.cli.spare')||0);localStorage.setItem('billable.cli.spare',best)}catch(e){}
-  dayRes[stop]=ok?1:0;ok?sfx.win(m>=38?9:m>=18?4:1):sfx.lose();bars();say(ok?'Bingo!':'No bingo',ok?'Client happiness went up.':'Dodge the questions, and aim for one line.');
+  dayRes[stop]=ok?1:0;tire(ok);ok?sfx.win(m>=38?9:m>=18?4:1):sfx.lose();bars();say(ok?'Bingo!':'No bingo',ok?'Client happiness went up.':'Dodge the questions, and aim for one line.');
   result(a,b,[['In a row',most()+'/4'],['Minutes to spare',m],['Best so far',best]]);
 }
 function cliKey(e){const n=/^(Digit|Numpad)([123])$/.exec(e.code);if(n&&!e.repeat){e.preventDefault();answer(n[2]-1)}else if(e.code==='Space')e.preventDefault()}
@@ -1227,7 +1236,7 @@ function startScope(){
   sfx.start();show('game');mode='sco';for(const i of ['title','end','pause','toast','bump','cal','lun','cli'])$(i).hidden=true;for(const i of ['hud','cv','sco','lbar'])$(i).hidden=false;$('spop').hidden=true;
   $('pips').innerHTML='';$('clock').textContent='16:00';say('Scope creep'+(SC.round>1?', round '+SC.round:''),SC.round>1?'You won last time, so now they are faster.':'Deliver what is in the contract. Nothing else.');bars();size();scoBar();$('cv').focus({preventScroll:true});
 }
-function scoPop(a,b,t=2){const p=$('spop');p.firstChild.textContent=a;p.lastChild.textContent=b;p.hidden=false;shake(p);SC.pop=t}
+function scoPop(a,b,t=2){if(!SC.lesson&&!SC.over){$('spop').hidden=true;SC.pop=0;return note(a,b,t)}const p=$('spop');p.firstChild.textContent=a;p.lastChild.textContent=b;p.hidden=false;shake(p);SC.pop=t}
 function scoBar(){$('lh').textContent='Goal: deliver '+NEED+' contract boxes';$('ln').textContent=SC.done+' / '+NEED;$('ln').className='yes';$('tri').className='tri one';$('lf0').style.width=SC.done/NEED*100+'%'}
 /* how hard it is right now, 0 to 1 */
 const heat=()=>Math.min(1,SC.done/(NEED-2));
@@ -1296,7 +1305,7 @@ function endScope(ok){const mostly=SC.wrong>SC.stopped/2;
   else{if(SC.hp===TABLE){a='Scope under control';b='You delivered exactly what was agreed. Lawyers are framing the contract.'}else if(SC.hp>=2){a='Delivered, more or less';b='A few extras got in. You will be maintaining them forever.'}else{a='Delivered on one leg';b='The table is held together by tape and goodwill.'}meters.b=Math.min(100,meters.b+30);meters.c=Math.min(100,meters.c+6)}
   let best=score;try{best=Math.max(score,+localStorage.getItem('billable.sco.best')||0);localStorage.setItem('billable.sco.best',best)}catch(e){}
   const top=Math.max(scoNum('top'),ok?SC.round:0),nx=clamp(SC.round+(ok?1:-1),1,TOP);if(ok){scoSave('top',top);b+=SC.round<TOP?' Next time: round '+nx+', faster.':' That was the fastest round there is.'}else if(nx<SC.round)b+=' Next time is a little slower.';memRound=nx;scoSave('round',nx);
-  dayRes[stop]=ok?1:0;ok?sfx.win(SC.hp===TABLE?9:SC.hp>=2?4:1):sfx.lose();bars();say(ok?'Project delivered':'Project collapsed',ok?'And only the project.':'Ticks stay. Legs go.');
+  dayRes[stop]=ok?1:0;tire(ok);ok?sfx.win(SC.hp===TABLE?9:SC.hp>=2?4:1):sfx.lose();bars();say(ok?'Project delivered':'Project collapsed',ok?'And only the project.':'Ticks stay. Legs go.');
   result(a,b,[['Creeps stopped',SC.stopped+' of '+SC.came],['Score',score+'%'],['Best round won',top||'None yet']]);
 }
 function scoKey(e){const i={ArrowLeft:0,KeyA:0,Digit1:0,ArrowDown:1,KeyS:1,ArrowUp:1,KeyW:1,Digit2:1,ArrowRight:2,KeyD:2,Digit3:2}[e.code];if(i===undefined)return;e.preventDefault();if(!e.repeat)kickLane(i)}
@@ -1345,6 +1354,8 @@ function drawScope(tm){
   for(let i=0;i<3;i++)for(let k=0;k<SC.col[i];k++)okBox(lx(i),B-k*BH);c.restore();
   /* you, refusing */
   const px=W2?Math.max(16,L0-20):null;if(px){const hop=SC.kick>0?4:0;person(c,px,B+23-hop,SC.kick>0?'right':'down',0,PLAYER,1.6);if(SC.kick>0){rc(px+13,B-8,15,13,INK);rc(px+14,B-7,13,11,'#d7263d');rc(px+16,B-2,9,2,'#fff')}}
+  if(SC.talk)label(SC.talk.s,lx(SC.talk.lane),25,9,'#fff8ec',INK);
+  floats.forEach(f=>label(f.s,f.x,f.y,10,f.k,'#fff'));
   for(const b of SC.box.slice().sort((a,z)=>a.p-z.p)){const x=lx(b.lane)+(b.hit>0?2:0)+(b.good?0:Math.round(Math.sin(t*6+b.seed)*1.5)),y=Math.round(yOf(b));
     if(b.k==='ok'||b.k==='duo'){okBox(x,y);if(b.rider)creepBox(x,y-BH,t+b.seed,'mini')}else if(b.k==='mask')maskBox(x,y,b,t);else creepBox(x,y,t+b.seed,b.k);
     if(b.k==='big')for(let i=0;i<b.hp;i++){rc(x-11+i*8,y-43,6,5,INK);rc(x-10+i*8,y-42,4,3,'#ffd36e')}}
@@ -1354,8 +1365,7 @@ function drawScope(tm){
   const wb=SC.lesson&&SC.lesson<4&&SC.box[0];
   if(wb&&wb.told){const x=lx(wb.lane),y=yOf(wb)|0,o=(tm*3|0)%2*2;for(const[a,e]of[[-30,-30],[22,-30],[-30,6],[22,6]])rc(x+a,y+e,8,3,'#ffd36e');for(const a of[-30,27]){rc(x+a,y-30,3,9,'#ffd36e');rc(x+a,y,3,9,'#ffd36e')}
     const top=y+14,bot=B-2;for(let q=bot-((tm*30|0)%10);q>top;q-=10){rc(x-4,q,9,3,INK);rc(x-3,q,7,2,'#ffd36e')}}
-  if(SC.talk)label(SC.talk.s,lx(SC.talk.lane),25,9,'#fff8ec',INK);
-  floats.forEach(f=>label(f.s,f.x,f.y,10,f.k,'#fff'));parts.forEach(p=>rc(p.x|0,p.y|0,2,2,p.k));
+  parts.forEach(p=>rc(p.x|0,p.y|0,2,2,p.k));
 }
 
 /* ---------- 19:00 Align the boxes ---------- */
@@ -1381,7 +1391,7 @@ function startAlign(){
   sfx.start();show('game');mode='ali';for(const i of ['title','end','pause','toast','bump','cal','lun','cli'])$(i).hidden=true;for(const i of ['hud','cv','sco','lbar'])$(i).hidden=false;$('spop').hidden=true;
   $('pips').innerHTML='';$('clock').textContent='19:00';say('Align the boxes'+(AL.round>1?', round '+AL.round:''),AL.round>1?'You won last time, so now he walks faster.':'Fix the slides before the partner does.');bars();size();aliBar();nextSlide();$('cv').focus({preventScroll:true});
 }
-function aliPop(a,b,t=2.4){const p=$('spop');p.firstChild.textContent=a;p.lastChild.textContent=b;p.hidden=false;shake(p);AL.pop=t}
+function aliPop(a,b,t=2.4){if(!AL.lesson&&!AL.over){$('spop').hidden=true;AL.pop=0;return note(a,b,t)}const p=$('spop');p.firstChild.textContent=a;p.lastChild.textContent=b;p.hidden=false;shake(p);AL.pop=t}
 function aliBar(){$('lh').textContent='Goal: fix '+SLIDES+' slides';$('ln').textContent=AL.done+' / '+SLIDES;$('ln').className='yes';$('tri').className='tri one';$('tri').style.setProperty('--n',SLIDES);$('lf0').style.width=AL.done/SLIDES*100+'%'}
 function nextSlide(){
   const s=AL.lesson?{o:1}:PLAN[Math.min(PLAN.length-1,AL.done)];let l;do l=AL.lesson?LAY[0]:pick(LAY);while(l===AL.lay&&!AL.lesson||s.o>2&&l.s.length<5);
@@ -1446,7 +1456,7 @@ function endAlign(ok){
   mode='end';$('spop').hidden=true;const score=ok?Math.min(100,Math.round(AL.sum/SLIDES*135)):0,top=Math.max(aliGet('top'),ok?AL.round:0),nx=clamp(AL.round+(ok?1:-1),1,ATOP);let a,b;
   if(ok){a=!AL.miss?'Perfectly aligned':AL.miss===1?'Aligned enough':'Aligned, barely';b=['He looks at the slide for a long time. "Yes," he says, and goes home.','One slide has his fingerprints on it. You fixed it when he left.','He says it looked better before. He means before you both touched it.'][AL.miss];meters.b=Math.min(100,meters.b+15);meters.c=Math.min(100,meters.c+3);meters.e=Math.max(5,meters.e-5);aliPut('top',top);b+=AL.round<ATOP?' Next time: round '+nx+', faster.':' That was the fastest round there is.'}
   else{a='He kept the mouse';b='The partner is now making the slides himself. In a font you do not have.';meters.e=Math.max(5,meters.e-15);if(nx<AL.round)b+=' Next time is a little slower.';if(AL.done<2)try{localStorage.removeItem('billable.ali.known')}catch(e){}}
-  aliRound=nx;aliPut('round',nx);dayRes[stop]=ok?1:0;ok?sfx.win(!AL.miss?9:AL.miss===1?4:1):sfx.lose();bars();say(ok?'Slides approved':'Slides taken',ok?'Do not touch anything.':'Fix the box before he reaches you.');
+  aliRound=nx;aliPut('round',nx);dayRes[stop]=ok?1:0;tire(ok);ok?sfx.win(!AL.miss?9:AL.miss===1?4:1):sfx.lose();bars();say(ok?'Slides approved':'Slides taken',ok?'Do not touch anything.':'Fix the box before he reaches you.');
   result(a,b,[['Slides fixed',AL.done+' of '+SLIDES],['Score',score+'%'],['Best round won',top||'None yet']]);
 }
 function aliKey(e){const d=KM[e.code];if(!d){if(e.code==='Space')e.preventDefault();return}e.preventDefault();if(!e.repeat)press(d)}
@@ -1519,7 +1529,7 @@ function startFinal(){
   sfx.start();show('game');mode='fin';for(const i of ['title','end','pause','toast','bump','cal','lun','cli'])$(i).hidden=true;for(const i of ['hud','cv','sco','lbar'])$(i).hidden=false;$('spop').hidden=true;
   $('pips').innerHTML='';$('clock').textContent='23:00';say('Final_v7_FINAL'+(FN.round>1?', round '+FN.round:''),FN.round>1?'You won last time, so now they shuffle faster.':'Send the right file. Go to bed.');bars();size();finBar();deal2();$('cv').focus({preventScroll:true});
 }
-function finPop(a,b,t=2.2){const p=$('spop');p.firstChild.textContent=a;p.lastChild.textContent=b;p.hidden=false;shake(p);FN.pop=t}
+function finPop(a,b,t=2.2){if(!FN.lesson&&!FN.over){$('spop').hidden=true;FN.pop=0;return note(a,b,t)}const p=$('spop');p.firstChild.textContent=a;p.lastChild.textContent=b;p.hidden=false;shake(p);FN.pop=t}
 function finBar(){$('lh').textContent='Goal: send the right file '+SENDS+' times';$('ln').textContent=FN.sent+' / '+SENDS;$('ln').className='yes';$('tri').className='tri one';$('tri').style.setProperty('--n',SENDS);$('lf0').style.width=FN.sent/SENDS*100+'%'}
 const finPace=()=>.88**(FN.round-1);
 function deal2(){
@@ -1570,7 +1580,7 @@ function endFinal(ok){
   mode='end';$('spop').hidden=true;const miss=CELLS-FN.bat,score=ok?Math.min(100,Math.round(70+FN.quick/SENDS*45-miss*15)):0,top=Math.max(finGet('top'),ok?FN.round:0),nx=clamp(FN.round+(ok?1:-1),1,FTOP);let a,b;
   if(ok){a=['Final. Really final.','Final, on the second try','Sent on the last battery bar'][miss];b=['The right file, before midnight. The client will open it on Thursday.','The right file went out. So did something else. Nobody has mentioned it.','The screen went black one second after "Sent". You will never know.'][miss];meters.b=Math.min(100,meters.b+20);meters.c=Math.min(100,meters.c+[8,5,2][miss]);meters.e=Math.max(5,meters.e-10);finPut('top',top);b+=FN.round<FTOP?' Next time: round '+nx+', faster.':' That was the fastest round there is.'}
   else{a='The laptop died';b=FN.last==='cat'?'The client now has a photo of your cat. She likes the cat.':FN.last==='pizza'?'The client now has your lunch order. She has a question about the olives.':FN.last==='old'?'The client now has version 2. She says it is the best one yet.':FN.last?'The client now has an empty file. She calls it "refreshingly simple".':'Nothing was sent. Your charger is in the office. You are not.';meters.e=Math.max(5,meters.e-15);meters.c=Math.max(0,meters.c-5);if(nx<FN.round)b+=' Next time is a little slower.';if(FN.sent<1)try{localStorage.removeItem('billable.fin.known')}catch(e){}}
-  finRound=nx;finPut('round',nx);dayRes[stop]=ok?1:0;ok?sfx.win(!miss?9:miss===1?4:1):sfx.lose();bars();say(ok?'Sent':'Not sent',ok?'Good night.':'Keep your eye on the right file.');
+  finRound=nx;finPut('round',nx);dayRes[stop]=ok?1:0;tire(ok);ok?sfx.win(!miss?9:miss===1?4:1):sfx.lose();bars();say(ok?'Sent':'Not sent',ok?'Good night.':'Keep your eye on the right file.');
   result(a,b,[['Files sent',FN.sent+' of '+SENDS],['Score',score+'%'],['Best round won',top||'None yet']]);
 }
 function finKey(e){const d=KM[e.code];if(d||e.code==='Space')e.preventDefault();if(d&&d!=='d'&&!e.repeat)finMove(d)}
@@ -1667,6 +1677,28 @@ $('ssave').onclick=async()=>{
     const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='my-billable-day.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('smsg').textContent='Saved as my-billable-day.png'}
   catch(e){$('smsg').textContent='Saving did not work here. A screenshot works too.'}};
 $('snew').onclick=()=>newDay();
+
+/* ---------- Energy: tired eyes, coffee, and short messages in the goal bar ---------- */
+const CUPS=3;let coffees=CUPS,lidT=4,lidA=0,lidP=-1,noteT=0;
+/* what a level costs you: [won, lost]. Levels not listed handle it themselves. */
+const COST={1:[8,15],3:[8,15],4:[8,0],5:[3,0]};
+function tire(ok){const v=COST[stop];if(v)meters.e=Math.max(5,meters.e-v[ok?0:1])}
+const sleepy=()=>meters.e<=15?2:meters.e<=30?1:0;
+const awakeGame=()=>mode==='play'||mode==='cal'&&!C.teach||mode==='lun'&&L.go||mode==='cli'&&M.intro===null||mode==='sco'&&!SC.lesson&&!SC.over||mode==='ali'&&!AL.lesson&&!AL.over||mode==='fin'&&!FN.lesson&&!FN.over;
+function setLids(p){if(p===lidP)return;lidP=p;const e=$('lids');e.hidden=p<=0;e.style.setProperty('--p',(p*47).toFixed(1)+'%')}
+function lids(dt){
+  if(mode==='pause')return;if(noteT>0&&(noteT-=dt)<=0)$('note').hidden=true;
+  const s=sleepy();if(!s||!awakeGame()){lidA=0;lidT=3.5;return setLids(0)}
+  if(lidA>0){lidA=Math.max(0,lidA-dt);const t=1.2-lidA;return setLids(lidA<=0?0:t<.35?t/.35:t<.6?1:Math.max(0,1-(t-.6)/.6))}
+  if((lidT-=dt)<=0){lidA=1.2;lidT=(s>1?4.2:7)+R()*2;sfx.yawn()}
+}
+/* a message in the goal bar, so nothing ever covers the game */
+function note(a,b,t=2.2){const n=$('note');n.firstChild.textContent=a;n.lastChild.textContent=b;n.hidden=false;noteT=t;shake(n)}
+function coffeeUI(msg){
+  const b=$('cof'),s=sleepy();b.hidden=stop===0;b.textContent=(s&&coffees?'Tired? ':'')+'Coffee ('+coffees+' left)';b.disabled=!coffees||meters.e>=100;b.classList.toggle('need',s>0&&coffees>0);
+  const p=$('tired');p.hidden=stop===0||!(s||msg);p.textContent=msg&&!s?msg:s?(coffees?'You are tired. Your eyes will keep closing. Coffee helps.':'You are tired, and the coffee is gone. Good luck.'):'';
+}
+$('cof').onclick=()=>{if(!coffees||meters.e>=100)return;coffees--;meters.e=Math.min(100,meters.e+25);dayMeters={...meters};bars();sfx.cup();coffeeUI('Much better.');if($('cof').disabled)$('play').focus({preventScroll:true})};
 
 /* ---------- Draw ---------- */
 const cv=$('cv');let c=cv.getContext('2d');
