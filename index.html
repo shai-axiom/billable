@@ -129,6 +129,7 @@ canvas{image-rendering:pixelated}
 .tri .x4{display:none}.tri.four{grid-template-columns:repeat(4,minmax(0,1fr))}.tri.four .x4{display:block}
 #lun{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 #lpop{position:absolute;left:50%;top:14px;translate:-50% 0;width:min(92%,540px);background:var(--gold);box-shadow:0 0 0 5px var(--ink),0 9px 0 5px #35193f66;padding:11px 16px 13px;text-align:center;font-size:25px;line-height:1.05}#lpop b{display:block;font-weight:400;font-size:36px;line-height:1}
+#wpop{position:absolute;left:50%;top:10px;translate:-50% 0;width:max-content;max-width:min(92%,560px);background:var(--gold);color:var(--ink);box-shadow:0 0 0 5px var(--ink),0 9px 0 5px #35193f66;padding:11px 22px 13px;text-align:center;font-size:25px;line-height:1.05;pointer-events:none}#wpop[hidden]{display:none}#wpop b{display:block;font-weight:400;font-size:36px;line-height:1}@media(hover:none),(max-height:700px){#wpop{font-size:22px;padding:8px 16px 10px;top:9px}#wpop b{font-size:31px}}@media(max-height:500px),(max-width:350px){#wpop{font-size:19px;padding:4px 12px 6px;top:7px}#wpop b{font-size:25px}}
 .walk{pointer-events:auto;position:absolute;bottom:7px;width:110px;height:46px;min-height:0;padding:0;display:grid;place-items:center;background:var(--cream,#fff3dc);color:#a3142b;box-shadow:0 0 0 4px var(--ink),inset 0 -8px #c9b48c;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.walk svg{margin-top:-8px;pointer-events:none}.walk.on{background:var(--gold);box-shadow:0 0 0 4px var(--ink)}.walk.on svg{margin-top:0}#wl{right:calc(50% + 10px)}#wr{left:calc(50% + 10px)}
 @media(pointer:coarse){.walk{height:76px;width:min(42%,190px)}#wl{right:auto;left:14px}#wr{left:auto;right:14px}}
 @media(pointer:coarse) and (max-height:620px){.walk{height:46px;bottom:6px;width:36%}#wl{left:6px}#wr{right:6px}}
@@ -223,6 +224,7 @@ canvas{image-rendering:pixelated}
     <div id="lids" aria-hidden="true" hidden><i></i><i></i></div>
     <div id="sco" hidden><div id="spop" role="status" hidden><b></b><span></span></div></div>
     <div id="toast" role="status" hidden></div>
+    <div id="wpop" role="status" hidden><b></b><span></span></div>
     <div id="bump" hidden><canvas id="bf" width="22" height="28"></canvas><div role="status"><b id="bq"></b><p id="bi"></p><div id="dots"></div><div id="left"><i id="lt"></i></div></div><button id="nod"></button></div>
     <div id="levels" class="over dim" hidden><div role="dialog" aria-label="Pick a level">
       <h2>Pick a level</h2><div id="list"></div><button id="shut" class="alt">Back</button>
@@ -624,34 +626,38 @@ const ISSUES=[
  ['chair','The chair only goes down','Facilities is aware. Facilities has been aware.'],
  ['vip','Reserved for a partner','They work from home on Tuesdays. And the other days.']];
 const LINES=['Quick question!','Got a sec?','12:15 for lunch?','Did you see my email?','Or lunch at 12:40?','Can we move our 10:00?','You sat here yesterday, no?','Lunch at 12:00 sharp?','Tiny favour...'];
-const TOTAL=38; /* seconds of play for 08:45 to 09:00 */
+let TOTAL=46,BOOK=4,NODS=6,NODTIME=3; /* seconds of play for 08:45 to 09:00 */
 
 function start(){
+  ez=ezOf(0);TOTAL=46+6*ez;BOOK=ez||!seen0()?3:4;NODS=ez>1?5:6;NODTIME=3+.4*ez;
   solid=new Uint8Array(240);
-  const order=desks.slice().sort(()=>R()-.5);
+  $('hud').hidden=false;show('game');size();first=pick(desks.filter(d=>d.cy>90&&Math.abs(d.cx-160)<vw/2-26&&Math.hypot(d.cx-160,d.cy-188)>60));
+  const order=desks.slice().sort(()=>R()-.5).filter(d=>d!==first);if(first)order.push(first);
   desks.forEach((d,k)=>{d.occ=null;d.bad=null;d.k=k;for(const a of [0,1])solid[d.y*20+d.x+a]=1});
   order.slice(0,8).forEach(d=>{d.occ=folk();for(const a of [0,1])solid[(d.y+1)*20+d.x+a]=1});
   P={x:10*T,y:11*T+12,d:'up',f:0,w:0};
   left=TOTAL;tries=0;bad=[];caught=0;drunk=0;path=null;bubble=null;bp=null;dodged=0;floats=[];boost=0;parts=[];change=true;target=null;keys={};meters={e:70,c:50,b:0};
   npcs=[];cups=[];start.issues=ISSUES.slice().sort(()=>R()-.5);
-  addNpc();addNpc();addNpc();newTarget('Desk booked');cupDrop();cupDrop();
-  resumeAt=0;song=null;ticked=-1;sfx.start();show('game');mode='play';$('title').hidden=$('end').hidden=$('pause').hidden=$('toast').hidden=$('bump').hidden=true;$('hud').hidden=$('cv').hidden=false;$('cal').hidden=$('lun').hidden=$('lbar').hidden=$('cli').hidden=true;size();bars();$('cv').focus({preventScroll:true});
+  addNpc();addNpc();if(BOOK>3)addNpc();newTarget('Desk booked');cupDrop();cupDrop();
+  resumeAt=0;song=null;ticked=-1;sfx.start();show('game');mode='play';$('title').hidden=$('end').hidden=$('pause').hidden=$('toast').hidden=$('bump').hidden=true;$('hud').hidden=$('cv').hidden=false;$('cal').hidden=$('lun').hidden=$('lbar').hidden=$('cli').hidden=true;size();bars();waitStart();$('cv').focus({preventScroll:true});
 }
 function addNpc(){for(let n=0;n<200;n++){const tx=1+(R()*18|0),ty=2+(R()*10|0);if(aisle(tx,ty)&&Math.hypot(tx*T+8-P.x,ty*T+12-P.y)>95){npcs.push({x:tx*T+8,y:ty*T+12,tx,ty,dx:0,dy:0,d:'down',f:0,w:R()*9,p:folk(),say:pick(LINES),cool:0,see:0});return}}}
 function cupDrop(){for(let n=0;n<200;n++){const tx=1+(R()*18|0),ty=pick([2,5,8,11]);if(aisle(tx,ty)&&Math.hypot(tx*T+8-P.x,ty*T-P.y)>60&&!cups.some(c=>Math.hypot(c.x-tx*T-8,c.y-ty*T-8)<90)){cups.push({x:tx*T+8,y:ty*T+8});return}}}
 function newTarget(head,sub){
   const c=desks.filter(d=>!d.occ&&!d.bad&&d!==target),far=c.filter(d=>Math.hypot(d.cx-P.x,d.cy-P.y)>85);
-  target=pick(far.length?far:c);from=Math.hypot(target.cx-P.x,target.cy-P.y);path=null;
+  /* the very first flag is always on screen, clear of the message */
+  const see=tries?[]:c.filter(d=>d===first);
+  target=pick(see.length?see:far.length?far:c);from=Math.hypot(target.cx-P.x,target.cy-P.y);path=null;
   $('ah').textContent=head+': '+target.id;$('at').textContent=sub||['Follow the flag and check in before 09:00.','Second time lucky.','Third booking this morning. A personal best.','The app says this one is definitely fine.'][tries];
   sfx.ping();pips();
 }
-function pips(done){$('pips').innerHTML=[0,1,2,3].map(i=>`<i class="${done&&i===tries?'ok':i<tries?'x':i===tries?'n':''}"></i>`).join('');$('pips').title='Booking '+(tries+1)+' of 4'}
+function pips(done){$('pips').innerHTML=[0,1,2,3].slice(0,BOOK).map(i=>`<i class="${done&&i===tries?'ok':i<tries?'x':i===tries?'n':''}"></i>`).join('');$('pips').title='Booking '+(tries+1)+' of '+BOOK}
 const seg=(id,v)=>{$(id).innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<Math.round(v/10)?'on':''}"></i>`).join('')};
 function bars(){$('en').classList.toggle('low',meters.e<=30);seg('h0',meters.e);seg('b0',meters.e);seg('b1',meters.c);seg('b2',meters.b)}
 function toast(h,t,sec){$('toast').innerHTML='<b></b><span></span>';$('toast').firstChild.textContent=h;$('toast').lastChild.textContent=t;$('toast').hidden=false;toastT=sec;mode='toast'}
 function arrive(){
-  if(tries<3){const [k,h,t]=start.issues[tries];target.bad=k;sfx.bad();tries++;
-    addNpc();if(cups.length<2)cupDrop();toast(target.id+': '+h,t,2.6);arrive.next=()=>newTarget('Rebooked')}
+  if(tries<BOOK-1){const [k,h,t]=start.issues[tries];target.bad=k;sfx.bad();tries++;
+    if(tries%2||BOOK>3)addNpc();if(cups.length<2)cupDrop();toast(target.id+': '+h,t,2.6);arrive.next=()=>newTarget('Rebooked')}
   else finish(true);
 }
 function finish(ok){
@@ -671,7 +677,7 @@ function finish(ok){
 }
 const clockStr=()=>{const m=45+Math.floor((TOTAL-left)/TOTAL*15);return m>=60?'09:00':'08:'+m};
 
-function result(h,p,rows){points(rows);
+function result(h,p,rows){points(rows);p+=ezDone();
   $('eh').textContent=h;$('ep').textContent=p;$('ed').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('next').textContent=stop>=6?'End the day':'Continue the day';setTimeout(()=>{if(mode==='end'){$('end').hidden=false;$('next').focus({preventScroll:true})}},1300);
 }
@@ -685,7 +691,7 @@ const BRIEF=[{p:'Get to your booked desk before the 09:00 call. The booking will
  {p:'A bit to the left. No, back. Goal: fix 8 slides before the partner fixes them for you.',r:['The red box is out of line. Move it with the arrow keys until it fits.','Pink lines mean it lines up. Let go, and it locks.','The partner is walking over. Three times too slow and he keeps the mouse.']},
  {p:'Too many copies. One is right. Goal: send the right file 6 times before your battery dies.',r:['The gold file is the right one. Remember it.','They turn over and shuffle. Follow it.','Choose with left and right. Send with up. A wrong file costs battery.']}];
 const GAMES=[()=>start(),()=>startCal(),()=>startLunch(),()=>startClient(),()=>startScope(),()=>startAlign(),()=>startFinal()];
-function show(id){noteT=0;$('note').hidden=true;setLids(0);$('sco').hidden=true;for(const s of ['game','pick','brief','sum'])$(s).hidden=s!==id}
+function show(id){$('wpop').hidden=true;noteT=0;$('note').hidden=true;setLids(0);$('sco').hidden=true;for(const s of ['game','pick','brief','sum'])$(s).hidden=s!==id}
 let goTo=0;
 function toTitle(){mode='title';was='play';stop=0;keys={};held=false;path=null;bubble=null;floats=[];parts=[];show('game');for(const i of ['hud','cal','lun','lbar','cli','end','pause','toast','bump','levels'])$(i).hidden=true;$('title').hidden=$('cv').hidden=false;setStop(0);size();$('go').focus({preventScroll:true})}
 /* a new day starts fresh; a single level starts with a normal day's energy */
@@ -749,7 +755,7 @@ addEventListener('keydown',e=>{
   }});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
 addEventListener('blur',()=>{keys={};pause(true)});
-const NODS=7,NODTIME=2.6;
+
 function bump(n){
   caught++;n.cool=4.5;n.say=pick(LINES);npcs.forEach(q=>q.cool=Math.max(q.cool,2.4));bubble=n;path=null;held=false;
   n.d=Math.abs(P.x-n.x)>Math.abs(P.y-n.y)?P.x<n.x?'left':'right':P.y<n.y?'up':'down';
@@ -804,7 +810,7 @@ function update(dt){padShow();lids(dt);
     else{bp.t-=dt;$('lt').style.width=Math.max(0,bp.t/NODTIME*100)+'%';if(bp.t<=0)bumpEnd(false)}
     return}
   if(mode==='cal')return calUpdate(dt);if(mode==='lun')return lunUpdate(dt);if(mode==='cli')return cliUpdate(dt);if(mode==='sco')return scoUpdate(dt);if(mode==='ali')return aliUpdate(dt);if(mode==='fin')return finUpdate(dt);
-  if(mode!=='play')return;
+  if(mode!=='play'||waiting())return;
   left-=dt;$('clock').textContent=clockStr();if(left<=0){left=0;return finish(false)}
   if(left<9&&Math.ceil(left)!==ticked){ticked=Math.ceil(left);sfx.tick(ticked)}boost=Math.max(0,boost-dt);
   {
@@ -817,8 +823,8 @@ function update(dt){padShow();lids(dt);
   for(const n of npcs){
     n.cool=Math.max(0,n.cool-dt);
     const gx=n.tx*T+8,gy=n.ty*T+12,ex=gx-n.x,ey=gy-n.y,m=Math.hypot(ex,ey),near=Math.hypot(P.x-n.x,P.y-n.y);
-    const chase=!n.cool&&near<62;if(chase&&!n.see){n.see=1;sfx.spot()}if(!chase)n.see=0;
-    const v=(chase?45:29)*dt;
+    const chase=!n.cool&&near<62-8*ez;if(chase&&!n.see){n.see=1;sfx.spot()}if(!chase)n.see=0;
+    const v=(chase?43-4*ez:29)*dt;
     if(m<=v){n.x=gx;n.y=gy;
       let o=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>aisle(n.tx+a,n.ty+b)&&!(a===-n.dx&&b===-n.dy&&(a||b)));if(!o.length)o=[[-n.dx,-n.dy]];
       if(chase)o.sort((p,q)=>Math.hypot(P.x-gx-p[0]*T,P.y-gy-p[1]*T)-Math.hypot(P.x-gx-q[0]*T,P.y-gy-q[1]*T));
@@ -829,13 +835,13 @@ function update(dt){padShow();lids(dt);
   }
   cups=cups.filter(c=>{if(Math.hypot(c.x-P.x,c.y-P.y)<11){boost=4.5;drunk++;energy(12);sfx.cup();return false}return true});
   const dist=Math.hypot(target.cx-P.x,target.cy-P.y);
-  if(change&&tries===2&&dist<from*.45){change=false;newTarget('Booking changed','You were almost there. A last-minute change came in.');sfx.change();return}
+  if(change&&tries===BOOK-2&&dist<from*.45){change=false;newTarget('Booking changed','You were almost there. A last-minute change came in.');sfx.change();return}
   if(dist<10)arrive();
 }
 
 
 /* ---------- 10:00 Meeting moved ---------- */
-const WEEK=['Sun','Mon','Tue','Wed','Thu'],LUNCH=3,CT=60,ROOM=5,TARGET=20; /* the goal: TARGET hours booked before 12:00 */
+const WEEK=['Sun','Mon','Tue','Wed','Thu'],LUNCH=3,ROOM=5,TARGET=20;let CT=60; /* the goal: TARGET hours booked before 12:00 */
 const KIND={
  team:{n:'Team',list:[['Sync','A quick sync'],['Pre-sync','To prepare for the sync'],['Re-sync','The sync did not sync'],['Retro','What went well? Anyone?'],['Standup','Everyone will be sitting'],['1:1','With three people in it']]},
  client:{n:'Client',list:[['Steerco','Forty slides, one question'],['Demo','Please let the Wi-Fi hold'],['Kickoff','The third kickoff'],['Q and A','Mostly Q'],['Scope','It has grown since Tuesday']]},
@@ -859,6 +865,7 @@ const clear4=(m,d,h)=>{for(let i=0;i<m.len;i++){const o=at4(d,h+i);if(o&&o!==m)r
 /* the hour you point at may be any part of the meeting, so nudge it up if that makes it fit */
 function fit(m,d,h){for(let o=0;o<m.len;o++)if(legal(m,d,h-o)&&clear4(m,d,h-o))return h-o;return -1}
 function startCal(){
+  ez=ezOf(1);CT=60+9*ez;
   resumeAt=0;song=null;meters={...dayMeters};
   C={n:0,left:CT,on:[],box:[],sel:0,cur:[2,1],hover:null,mail:4.6,ev:9,warn:null,missed:0,moves:0,go:false,kept:0,teach:taught()?0:1,eaten:new Set(),drag:null};
   $('meets').innerHTML='';drawKeys();$('goal').classList.remove('full');C.box=[invite(),invite()];C.box[0].k='team';C.box[0].days=null;[C.box[0].t,C.box[0].j]=['Sync','A quick sync'];C.box[0].len=2;if(C.teach)Object.assign(C.box[1],{k:'client',days:null,t:'Demo',j:'Please let the Wi-Fi hold',len:1});
@@ -947,7 +954,7 @@ function change4(){
 }
 function calUpdate(dt){
   C.t=(C.t||0)+dt;C.safeT=Math.max(0,(C.safeT||0)-dt);you();if(C.pop>0){C.pop-=dt;if(C.pop<=0)$('pop').hidden=true}if(!C.go)return;
-  C.left-=dt;const mins=Math.min(120,Math.floor((CT-C.left)*2));$('clock').textContent=(10+(mins/60|0))+':'+String(mins%60).padStart(2,'0');
+  C.left-=dt;const mins=Math.min(120,Math.floor((CT-C.left)/CT*120));$('clock').textContent=(10+(mins/60|0))+':'+String(mins%60).padStart(2,'0');
   if(C.left<9&&Math.ceil(C.left)!==ticked){ticked=Math.ceil(C.left);sfx.tick(ticked)}
   if(C.left<=0)return endCal(false);
   C.mail-=dt;if(C.mail<=0||!C.box.length&&C.mail>.7){if(!C.box.length&&C.mail>.7)C.mail=.7;else{
@@ -955,7 +962,7 @@ function calUpdate(dt){
     if(C.box.length>=ROOM){C.missed++;meters.c=Math.max(0,meters.c-5);bars();sfx.bad();shake($('box'));pop('Inbox full: invite bounced','Those hours are gone. Book something to make room.',7)}
     else{mail(invite());sfx.mail()}}}
   if(C.warn){C.warn.t-=dt;const i=C.warn.m.el&&C.warn.m.el.querySelector('i');if(i)i.style.width=Math.max(0,C.warn.t/C.warn.all*100)+'%';if(C.warn.t<=0)change4()}
-  else{C.ev-=dt;if(C.ev<=0&&C.left>4){const o=C.on.filter(m=>m!==C.last);if(o.length>1){const m=C.last=pick(o);const all=(2.6-.8*(1-C.left/CT))*(tap()?.85:1);C.warn={m,t:all,all,key:newKey()};drawMeet(m);sfx.shaking();C.ev=(4.2-1.4*(1-C.left/CT))*(tap()?.85:1)}else C.ev=1}}
+  else{C.ev-=dt;if(C.ev<=0&&C.left>4){const o=C.on.filter(m=>m!==C.last);if(o.length>1){const m=C.last=pick(o);const all=(2.6-.8*(1-C.left/CT))*(tap()?.85:1)*(1+.25*ez);C.warn={m,t:all,all,key:newKey()};drawMeet(m);sfx.shaking();C.ev=(4.2-1.4*(1-C.left/CT))*(tap()?.85:1)*(1+.25*ez)}else C.ev=1}}
 }
 function you(){ /* your consultant at the laptop, sweating as the inbox fills */
   const c=$('you').getContext('2d'),b=C.box.length>=4,f=((C.t||0)*(b?9:3)|0)%2,r=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)};
@@ -999,13 +1006,14 @@ function calKey(e){
 
 /* ---------- 12:00 When is lunch? ---------- */
 /* Keep enough people inside your zone until the bar fills, three times, before the tables run out */
-const TABLES=8,TSEC=8;
+const TABLES=8;let TSEC=8;
 const STEPS=[
  {n:'pick a time',need:5,gap:3.7,hw:.17,hold:6.5,ticks:['11:30','12:00','12:30','13:00','13:30'],talk:['My 12:00 moved to 12:15','I have a call until 12:30','I just had breakfast','13:00 works better','12:10, but not 12:15','Is that our time zone?','Whatever works. Not that.']},
  {n:'pick a place',need:6,gap:3.3,hw:.155,hold:7,ticks:['Salad','Sushi','Hummus','Pizza','Burger'],talk:['I had that yesterday','No bread this week','Too far','Too close','The queue is huge','They know me there','Anything. Not that.']},
  {n:'actually leave',need:6,gap:2.9,hw:.14,hold:7.5,ticks:['Now','2 min','5 min','10 min','Later'],talk:['One more email','Where is my badge?','The client is calling','Is it raining?','Just sending this','Go, I will catch up','Wait for me!']}];
-let L=null;const zone=()=>STEPS[Math.min(2,L.k)].hw;
+let L=null;const zone=()=>STEPS[Math.min(2,L.k)].hw*(1+.12*ez);
 function startLunch(){
+  ez=ezOf(2);TSEC=8+ez;
   resumeAt=0;song=null;ticked=-1;meters={...dayMeters};keys={};held=false;path=null;floats=[];
   L={k:0,fill:0,left:TABLES*TSEC,go:false,u:.13,f:0,w:0,d:'right',next:4,ok:false,in:0,talk:null,t:0,minds:0,pop:0,slow:0,told:0,taken:0,shake:0,strangers:Array.from({length:16},folk)};
   L.who=Array.from({length:8},(_,i)=>{const u=i<6?.66+(i-2.5)*.045:i===6?.4:.93;return{p:folk(),u,g:u,lane:i,wait:0,f:0,w:0,d:'down',sp:.8+R()*.5}});
@@ -1037,7 +1045,7 @@ function lunUpdate(dt){
   L.in=L.who.filter(w=>Math.abs(w.u-L.u)<=zone()).length;const ok=L.in>=s.need;
   if(ok&&!L.ok)sfx.agree();if(!ok&&L.ok&&L.go)sfx.nod(1);L.ok=ok;
   if(!L.go){if(ok){L.go=true;L.next=3.2;lunPop('Hold it there!','Keep '+s.need+' people in your zone until the bar is full.',2.8);say('They agree. For now.','Tables are going fast.')}lunBar();return}
-  L.left-=dt;const mins=Math.floor(TABLES*TSEC-L.left);$('clock').textContent=(12+(mins/60|0))+':'+String(mins%60).padStart(2,'0');
+  L.left-=dt;const mins=Math.floor((TABLES*TSEC-L.left)*8/TSEC);$('clock').textContent=(12+(mins/60|0))+':'+String(mins%60).padStart(2,'0');
   const tk=TABLES-Math.ceil(L.left/TSEC);if(tk>L.taken){L.taken=tk;sfx.table();const n=TABLES-tk;say(n===1?'Last table!':n+' tables left','Somebody else just sat down.')}
   if(L.left<9&&Math.ceil(L.left)!==ticked){ticked=Math.ceil(L.left);sfx.tick(ticked)}
   if(L.left<=0)return endLunch(false);
@@ -1047,8 +1055,8 @@ function lunUpdate(dt){
     const w=offer();L.k++;L.fill=0;sfx.book(3);for(let i=0;i<30;i++)parts.push({x:LX(L.u),y:150,a:R()*6.3,v:20+R()*50,k:pick(['#d7263d','#ffd36e','#8fd3c0','#fff8ec']),l:1.2});
     if(L.k===3)return endLunch(true);
     if(L.k===1){L.when=w;lunPop('Agreed: '+w+'!','Now, where? You need '+STEPS[1].need+' people for this one.',2.8)}else{L.where=w;lunPop('Agreed: '+w+'!','Now get them out of the door.',2.8)}
-    L.ok=false;crowd();L.next=STEPS[L.k].gap;
-  }else{L.next-=dt;if(L.next<=0){crowd();L.next=s.gap*(.85+R()*.3)}}
+    L.ok=false;crowd();L.next=STEPS[L.k].gap*(1+.18*ez);
+  }else{L.next-=dt;if(L.next<=0){crowd();L.next=s.gap*(.85+R()*.3)*(1+.18*ez)}}
   lunBar();
 }
 function endLunch(ok){
@@ -1147,7 +1155,7 @@ const CEO={q:['The CEO walks in. Explain!','CEO: "So, what is this?"','CEO: "One
 const wordOf=t=>{const m=/\*(.+?)\*/.exec(t)[1].toLowerCase();return BUZZ.find(b=>b[0].toLowerCase()===m)};
 for(const a of [...ASK,CEO])a.d=a.d.map(t=>({w:wordOf(t),t}));
 const YES=['Mm. Yes. Exactly.','That is so true.','Write that down.','I was just thinking that.','Powerful.','Very powerful.'];
-const ROWS4=[0,1,2,3].flatMap(i=>[[0,1,2,3].map(k=>i*4+k),[0,1,2,3].map(k=>k*4+i)]).concat([[0,5,10,15],[3,6,9,12]]),MT=72,LOVE=3;
+const ROWS4=[0,1,2,3].flatMap(i=>[[0,1,2,3].map(k=>i*4+k),[0,1,2,3].map(k=>k*4+i)]).concat([[0,5,10,15],[3,6,9,12]]);let MT=72,LOVE=3;
 let M=null;
 /* remember recent questions, so the next games start with ones this player has not seen */
 const seen=()=>{try{return JSON.parse(localStorage.getItem('billable.cli.seen'))||[]}catch(e){return[]}};
@@ -1156,6 +1164,7 @@ const note1=q=>{const l=seen().filter(x=>x!==q);l.push(q);try{localStorage.setIt
 const learned=()=>{try{return localStorage.getItem('billable.cli.dodge')==='1'}catch(e){return false}};
 const mix=a=>a.map(v=>[R(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
 function startClient(){
+  ez=ezOf(3);MT=72+10*ez;LOVE=ez>1?4:3;
   resumeAt=0;song=null;ticked=-1;meters={...dayMeters};keys={};
   M={left:MT,go:false,n:0,love:LOVE,card:mix(BUZZ).slice(0,16),hit:Array(16).fill(false),lines:0,asks:fresh(),ceos:mix(CEO.q),opts:[],need:1,hold:0,t:0,all:1,time:0,drawn:0,intro:null,nod:0,gasp:0,honest:0,who:[folk(),folk(),folk()],slide:12,over:null};
   M.who[1].specs=true;M.who[1].skirt=false;
@@ -1196,10 +1205,10 @@ function deal(){
     const got=M.hit.slice(),safe=[];for(const o of good){const k=M.card.indexOf(o.w);if(k<0){safe.push(o);continue}got[k]=true;if(ROWS4.some(l=>l.every(i=>got[i])))got[k]=M.hit[k];else safe.push(o);if(safe.length===want)break}
     if(safe.length>=want)good=safe}
   good=good.slice(0,want);
-  M.opts=mix(good.map(o=>({w:o.w,t:o.t})).concat(bad.map(s=>({s}))));M.need=combo?Math.min(2,good.length):1;M.combo=combo;M.t=M.all=Math.max(8,11.5-M.n*.35)+(combo?2.5:0);M.slide=12+M.n;
+  M.opts=mix(good.map(o=>({w:o.w,t:o.t})).concat(bad.map(s=>({s}))));M.need=combo?Math.min(2,good.length):1;M.combo=combo;M.t=M.all=(Math.max(8,11.5-M.n*.35)+(combo?2.5:0))*(1+.15*ez);M.slide=12+M.n;
   $('aq').textContent=q;$('tip').textContent=M.n===1?'Dodge it! Pick a buzzword answer, not the truth.':combo?'Big moment! Pick 2 dodges.':'';$('ask').className=combo?'combo':'';
   $('ans').innerHTML=M.opts.map((o,i)=>`<button class="say3" data-a="${i}"><kbd>${i+1}</kbd><span></span></button>`).join('');
-  M.opts.forEach((o,i)=>{const e=$('ans').children[i].lastChild;if(!o.w){e.textContent=o.s;return}const[a,k,z]=o.t.split('*'),m=document.createElement(M.n===1?'mark':'span');m.textContent=k;e.append(a,m,z)});
+  M.opts.forEach((o,i)=>{const e=$('ans').children[i].lastChild;if(!o.w){e.textContent=o.s;return}const[a,k,z]=o.t.split('*'),m=document.createElement(M.n<=1+3*ez?'mark':'span');m.textContent=k;e.append(a,m,z)});
   drawCard();M.ceo=combo?0:null;if(combo)sfx.ceo();else if(M.n>1)sfx.asks();
 }
 function answer(i){
@@ -1749,11 +1758,11 @@ const RETRY=10;
 function play(k){dayPlays[k]=(dayPlays[k]||0)+1;count('l'+k+(dayPlays[k]>1?'_again':'_start'));if(fullDay&&k===0&&dayPlays[0]===1)count('day');GAMES[k]()}
 function retryText(){const c=fullDay?' (-'+RETRY+' points)':'';$('again').textContent='Try again'+c;$('rst').textContent='Restart level'+c}
 const lead=v=>parseInt(v,10)||0;
-const RATE=[r=>[lead(r[0][1])/10,tries/4,1],r=>[lead(r[1][1])/60,lead(r[0][1])/TARGET,1],r=>[lead(r[0][1])/5,L.k/3,1],r=>[lead(r[1][1])/45,lead(r[0][1])/4,1],
+const RATE=[r=>[lead(r[0][1])/10,tries/BOOK,1],r=>[lead(r[1][1])/60,lead(r[0][1])/TARGET,1],r=>[lead(r[0][1])/5,L.k/3,1],r=>[lead(r[1][1])/45,lead(r[0][1])/4,1],
  r=>[lead(r[1][1])/100,SC.done/NEED,SC.round],r=>[lead(r[1][1])/100,AL.done/SLIDES,AL.round],r=>[(lead(r[1][1])-40)/60,FN.sent/SENDS,FN.round]];
 const dayTotal=()=>dayPts.reduce((a,b)=>a+(b||0),0);
 function points(rows){
-  const[q,far,round]=RATE[stop](rows),ok=dayRes[stop]===1,cost=fullDay?RETRY*(dayPlays[stop]-1):0,p=Math.max(0,Math.round(ok?60+40*clamp(q,0,1)+10*(round-1):30*clamp(far,0,1))-cost),e=Math.round(meters.e-dayMeters.e);dayPts[stop]=p;count('l'+stop+(ok?'_win':'_lose'));
+  const[q,far,round]=RATE[stop](rows),ok=dayRes[stop]===1,cost=fullDay?RETRY*(dayPlays[stop]-1):0,p=Math.max(0,Math.round(ok?60+40*clamp(q,0,1)*(stop<4?1-.2*ez:1)+10*(round-1):30*clamp(far,0,1))-cost),e=Math.round(meters.e-dayMeters.e);dayPts[stop]=p;count('l'+stop+(ok?'_win':'_lose'));
   $('epts').innerHTML='<b></b><span></span><span></span>';const[a,b,d]=$('epts').children;a.textContent='+'+p+' points'+(cost?' (try '+dayPlays[stop]+')':'');retryText();b.textContent=e?(e>0?'+':'-')+Math.abs(e)+' energy':'';b.hidden=!e;d.textContent='Total: '+dayTotal();d.hidden=!fullDay||stop===0;
 }
 function dayBest(){
@@ -1866,6 +1875,24 @@ $('abo').onclick=()=>{$('about').hidden=false;clearTimeout(abT);abDraw();$('abx'
 const abClose=()=>{$('about').hidden=true;clearTimeout(abT);$('abo').focus({preventScroll:true})};
 $('abx').onclick=abClose;$('about').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')abClose()});
 
+
+/* ---------- Quiet help: each loss makes that level a little easier next time, each win takes one step back ---------- */
+/* the last three levels do this themselves, with rounds */
+const EASY=3,ezMem=[];let ez=0;
+const seen0=()=>{try{return localStorage.getItem('billable.seat.won')==='1'}catch(e){return false}};
+const ezOf=k=>{let v=ezMem[k];if(v===undefined){try{v=+localStorage.getItem('billable.ease.'+k)||0}catch(e){v=0}}return clamp(v|0,0,EASY)};
+function ezSave(k,v){ezMem[k]=v;try{localStorage.setItem('billable.ease.'+k,v)}catch(e){}}
+function ezDone(){
+  if(stop>3)return'';const ok=dayRes[stop]===1,v=clamp(ez+(ok?-1:1),0,EASY);ezSave(stop,v);
+  if(ok&&stop===0)try{localStorage.setItem('billable.seat.won','1')}catch(e){}
+  return ok?'':v>ez?' Next time is a little easier.':'';
+}
+/* the first level waits until you take a step */
+let begun=true,first=null;
+function waitStart(){
+  begun=false;const p=$('wpop');p.firstChild.textContent='Walk to the red flag';p.lastChild.textContent=tap()?'Use the stick, or tap the flag.':'Use the arrow keys, or click the flag.';p.hidden=false;
+}
+function waiting(){if(begun)return false;if(keys.u||keys.d||keys.l||keys.r||path&&path.length){begun=true;$('wpop').hidden=true;return false}return true}
 /* ---------- Draw ---------- */
 const cv=$('cv');let c=cv.getContext('2d');
 function size(){
